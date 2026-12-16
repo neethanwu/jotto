@@ -27,9 +27,9 @@ enum WatchWays: Equatable {
     /// The Settings row's value.
     var label: String {
         switch self {
-        case .ultra: "Action Button"
-        case .other(doubleTap: true): "Double tap"
-        case .other(doubleTap: false): "Watch face"
+        case .ultra: String(localized: "Action Button")
+        case .other(doubleTap: true): String(localized: "Double tap")
+        case .other(doubleTap: false): String(localized: "Watch face")
         case .unknown: ""
         }
     }
@@ -47,7 +47,7 @@ struct StartRecordingPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                PageHeader(title: "Start recording", detail: subtitle) { dismiss() }
+                PageHeader(title: String(localized: "Start recording"), detail: subtitle) { dismiss() }
 
                 figure
                     .padding(.top, 24)
@@ -60,8 +60,9 @@ struct StartRecordingPage: View {
                 }
 
                 Rectangle().fill(Color.jHairline).frame(height: 1).padding(.top, 24)
-                (Text("Also  ").font(.scaled(14, .semibold, relativeTo: .subheadline)).foregroundStyle(Color.jText)
-                    + Text(also).font(.scaled(14, .regular, relativeTo: .subheadline)).foregroundStyle(Color.jText2))
+                also
+                    .font(.scaled(14, .regular, relativeTo: .subheadline))
+                    .foregroundStyle(Color.jText2)
                     .padding(.top, 16)
             }
             .padding(.horizontal, 20)
@@ -76,19 +77,19 @@ struct StartRecordingPage: View {
 
     private var subtitle: String {
         switch ways {
-        case .ultra(doubleTap: true): "Your Apple Watch Ultra has two ways in. Use either one: they do the same thing."
-        case .ultra(doubleTap: false): "Your Apple Watch Ultra starts jotto with its Action Button."
-        case .other(doubleTap: true): "Your Apple Watch keeps its buttons for watchOS, so jotto starts with a double tap."
-        case .other(doubleTap: false): "Your Apple Watch keeps its buttons for watchOS, so jotto starts from your watch face."
-        case .unknown: "Start from your wrist, without looking for jotto first."
+        case .ultra(doubleTap: true): String(localized: "Your Apple Watch Ultra has two ways in. Use either one: they do the same thing.")
+        case .ultra(doubleTap: false): String(localized: "Your Apple Watch Ultra starts jotto with its Action Button.")
+        case .other(doubleTap: true): String(localized: "Your Apple Watch keeps its buttons for watchOS, so jotto starts with a double tap.")
+        case .other(doubleTap: false): String(localized: "Your Apple Watch keeps its buttons for watchOS, so jotto starts from your watch face.")
+        case .unknown: String(localized: "Start from your wrist, without looking for jotto first.")
         }
     }
 
-    private var also: String {
+    private var also: Text {
         switch ways {
-        case .other(doubleTap: false): "the Smart Stack, or say “Record with jotto”."
-        case .other(doubleTap: true): "the Smart Stack, or say “Record with jotto”."
-        default: "jotto on your watch face or Smart Stack, or say “Record with jotto”."
+        case .other(doubleTap: false): Text("**Also**  the Smart Stack, or say “Record with jotto”.")
+        case .other(doubleTap: true): Text("**Also**  the Smart Stack, or say “Record with jotto”.")
+        default: Text("**Also**  jotto on your watch face or Smart Stack, or say “Record with jotto”.")
         }
     }
 
@@ -105,33 +106,33 @@ struct StartRecordingPage: View {
     }
 
     private var actionButton: Section {
-        let tag = ways == .unknown ? "Apple Watch Ultra" : "Set once"
+        let tag = ways == .unknown ? String(localized: "Apple Watch Ultra") : String(localized: "Set once")
         return Section(view: AnyView(
-            WaySection(title: "Action Button", tag: tag, tagIsAccent: ways != .unknown,
-                       text: "Works from anywhere, even when jotto isn’t open. On your watch:",
-                       steps: [Text("Open ") + Text("Settings › Action Button").fontWeight(.semibold),
-                               Text("Tap ") + Text("Action").fontWeight(.semibold) + Text(", then ") + Text("jotto").fontWeight(.semibold),
-                               Text("Choose ") + Text("Record or Mark").fontWeight(.semibold)])
+            WaySection(title: String(localized: "Action Button"), tag: tag, tagIsAccent: ways != .unknown,
+                       text: String(localized: "Works from anywhere, even when jotto isn’t open. On your watch:"),
+                       steps: [Text("Open **Settings › Action Button**"),
+                               Text("Tap **Action**, then **jotto**"),
+                               Text("Choose **Record or Mark**")])
         ))
     }
 
     private func doubleTap(after button: Bool) -> Section {
-        let tag = ways == .unknown ? "Series 9 and later" : "Nothing to set"
+        let tag = ways == .unknown ? String(localized: "Series 9 and later") : String(localized: "Nothing to set")
         let text = button
-            ? "Works while jotto is on screen: tap finger and thumb together twice. Handy right after the button opens it."
-            : "Works while jotto is on screen: tap finger and thumb together twice."
-        return Section(view: AnyView(WaySection(title: "Double tap", tag: tag, text: text)))
+            ? String(localized: "Works while jotto is on screen: tap finger and thumb together twice. Handy right after the button opens it.")
+            : String(localized: "Works while jotto is on screen: tap finger and thumb together twice.")
+        return Section(view: AnyView(WaySection(title: String(localized: "Double tap"), tag: tag, text: text)))
     }
 
     private var watchFace: Section {
         Section(view: AnyView(
-            WaySection(title: "On your watch face", tag: "Set once", tagIsAccent: true,
+            WaySection(title: String(localized: "On your watch face"), tag: String(localized: "Set once"), tagIsAccent: true,
                        text: ways == .other(doubleTap: false)
-                           ? "One tap opens jotto ready to go. On your watch:"
-                           : "One tap opens jotto ready to go, then double tap. On your watch:",
-                       steps: [Text("Touch and hold the face, tap ") + Text("Edit").fontWeight(.semibold),
-                               Text("Swipe to ") + Text("Complications").fontWeight(.semibold) + Text(", tap a spot"),
-                               Text("Choose ") + Text("jotto").fontWeight(.semibold)])
+                           ? String(localized: "One tap opens jotto ready to go. On your watch:")
+                           : String(localized: "One tap opens jotto ready to go, then double tap. On your watch:"),
+                       steps: [Text("Touch and hold the face, tap **Edit**"),
+                               Text("Swipe to **Complications**, tap a spot"),
+                               Text("Choose **jotto**")])
         ))
     }
 
@@ -146,23 +147,23 @@ struct StartRecordingPage: View {
                 VStack(alignment: .leading, spacing: 22) {
                     switch ways {
                     case .ultra(let tap):
-                        wayRow("Action Button", "Press") { RoundedRectangle(cornerRadius: 4).fill(Color.jLive).frame(width: 10, height: 30) }
-                        if tap { wayRow("Double tap", "Pinch twice") { pinch } }
+                        wayRow(String(localized: "Action Button"), String(localized: "Press")) { RoundedRectangle(cornerRadius: 4).fill(Color.jLive).frame(width: 10, height: 30) }
+                        if tap { wayRow(String(localized: "Double tap"), String(localized: "Pinch twice")) { pinch } }
                     case .other(let tap):
                         if tap {
-                            wayRow("Double tap", "Pinch twice") { pinch }
+                            wayRow(String(localized: "Double tap"), String(localized: "Pinch twice")) { pinch }
                         } else {
-                            wayRow("Watch face", "Tap jotto") { Circle().strokeBorder(Color.jText, lineWidth: 2).frame(width: 26, height: 26).overlay(Circle().fill(Color.jLive).frame(width: 9, height: 9)) }
+                            wayRow(String(localized: "Watch face"), String(localized: "Tap jotto")) { Circle().strokeBorder(Color.jText, lineWidth: 2).frame(width: 26, height: 26).overlay(Circle().fill(Color.jLive).frame(width: 9, height: 9)) }
                         }
-                        wayRow("Buttons", "Kept by watchOS", muted: true) {
+                        wayRow(String(localized: "Buttons"), String(localized: "Kept by watchOS"), muted: true) {
                             HStack(spacing: 4) {
                                 RoundedRectangle(cornerRadius: 3).fill(Color.jText5).frame(width: 8, height: 16)
                                 RoundedRectangle(cornerRadius: 2.5).fill(Color.jText5).frame(width: 5, height: 24)
                             }
                         }
                     case .unknown:
-                        wayRow("Action Button", "Press") { RoundedRectangle(cornerRadius: 4).fill(Color.jLive).frame(width: 10, height: 30) }
-                        wayRow("Double tap", "Pinch twice") { pinch }
+                        wayRow(String(localized: "Action Button"), String(localized: "Press")) { RoundedRectangle(cornerRadius: 4).fill(Color.jLive).frame(width: 10, height: 30) }
+                        wayRow(String(localized: "Double tap"), String(localized: "Pinch twice")) { pinch }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -176,11 +177,11 @@ struct StartRecordingPage: View {
             if ways != .other(doubleTap: false) {
                 Rectangle().fill(Color.jHairline).frame(height: 1)
                 HStack(spacing: 0) {
-                    does("Starts a recording") {
+                    does(String(localized: "Starts a recording")) {
                         Circle().fill(Color.jLive).frame(width: 8, height: 8)
                     }
                     Rectangle().fill(Color.jHairline).frame(width: 1, height: 20)
-                    does("Then marks a moment") {
+                    does(String(localized: "Then marks a moment")) {
                         GlyphView(glyph: .star, color: .jLive).frame(width: 12, height: 12)
                     }
                 }

@@ -139,6 +139,21 @@ To run it on your own iPhone and watch, change these in `apple/project.yml` (and
 - the bundle identifiers, `com.neethanwu.jotto…`
 - the app group, `group.com.neethanwu.jotto`
 
+### Localization
+
+The interface follows the system language. It supports English and Simplified Chinese and falls back to English. The languages you select under Processing apply to speech recognition.
+
+The iPhone app, watch app, Live Activity, and complications share `apple/Apps/Localization/Localizable.xcstrings`. Each app has its own `InfoPlist.xcstrings` for permission prompts and `AppShortcuts.xcstrings` for Siri phrases.
+
+After generating the project, run these commands from `apple/` to check the packaged translations, English plurals, and language fallback on a Mac.
+
+```sh
+build_dir=$(mktemp -d)
+xcodebuild -project Jotto.xcodeproj -scheme Jotto -configuration Debug \
+  -destination 'generic/platform=iOS' -derivedDataPath "$build_dir" CODE_SIGNING_ALLOWED=NO build
+python3 check-localization.py "$build_dir"
+```
+
 ## Licence
 
 GPLv3, with an additional permission that lets jotto be distributed through app stores. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

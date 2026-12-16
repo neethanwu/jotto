@@ -1,0 +1,6505 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "": {
+      "shouldTranslate": false
+    },
+    " %lld": {
+      "shouldTranslate": false
+    },
+    " · %@": {
+      "shouldTranslate": false
+    },
+    " ▍": {
+      "shouldTranslate": false
+    },
+    "%@": {
+      "shouldTranslate": false
+    },
+    "%@ are in the part that goes": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将剪掉的部分包含 %@"
+          }
+        }
+      }
+    },
+    "%@ couldn't be transcribed": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有 %@ 无法转写"
+          }
+        }
+      }
+    },
+    "%@ in %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 %2$@中找到 %1$@"
+          }
+        }
+      }
+    },
+    "%@ is in the part that goes": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将剪掉的部分包含 %@"
+          }
+        }
+      }
+    },
+    "%@ kept of %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留 %@，原长 %@"
+          }
+        }
+      }
+    },
+    "%@ never arrived": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有 %@ 未收到"
+          }
+        }
+      }
+    },
+    "%@ never reached your iPhone, so there are gaps": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有 %@ 未传到你的 iPhone，转写文本有缺漏"
+          }
+        }
+      }
+    },
+    "%@ on %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@有 %1$@"
+          }
+        }
+      }
+    },
+    "%@ waited until you opened jotto. With Location on, your watch's recordings turn into text while you record.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直到你打开 jotto，%@ 才开始转写。开启定位后，手表录音就能边录边转写。"
+          }
+        }
+      }
+    },
+    "%@ · %@": {
+      "shouldTranslate": false
+    },
+    "%@ · %lld marks": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %lld 个标记"
+          }
+        }
+      }
+    },
+    "%@ · %lld s": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %lld 秒"
+          }
+        }
+      }
+    },
+    "%@ · 1 mark": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · 1 个标记"
+          }
+        }
+      }
+    },
+    "%@ · 18 min": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · 18 分钟"
+          }
+        }
+      }
+    },
+    "%@ · hold the dot to stop": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · 按住圆点停止录音"
+          }
+        }
+      }
+    },
+    "%@ · on this watch": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · 已存到此手表"
+          }
+        }
+      }
+    },
+    "%@ · to iPhone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · 发送到 iPhone"
+          }
+        }
+      }
+    },
+    "%@ → %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ → %@"
+          }
+        }
+      }
+    },
+    "%@, %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，%@"
+          }
+        }
+      }
+    },
+    "%@, as one m4a file": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，合为一个 m4a 文件"
+          }
+        }
+      }
+    },
+    "%@, at the top of the text": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在文本顶部显示地点“%@”"
+          }
+        }
+      }
+    },
+    "%@, in the text and the audio": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在文本和音频中加入地点“%@”"
+          }
+        }
+      }
+    },
+    "%@, quoted with ★ or [ ] and the time": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共 %@，用 ★ 或 [ ] 及时间标出引用内容"
+          }
+        }
+      }
+    },
+    "%lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld"
+          }
+        }
+      }
+    },
+    "%lld days": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 天"
+          }
+        }
+      }
+    },
+    "%lld filler gone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已去除 %lld 个语气词"
+          }
+        }
+      }
+    },
+    "%lld fillers gone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已去除 %lld 个语气词"
+          }
+        }
+      }
+    },
+    "%lld h": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 小时"
+          }
+        }
+      }
+    },
+    "%lld h %lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 小时 %lld 分钟"
+          }
+        }
+      }
+    },
+    "%lld h %lld min": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 小时 %lld 分钟"
+          }
+        }
+      }
+    },
+    "%lld highlights": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld highlight"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld highlights"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 处重点"
+          }
+        }
+      }
+    },
+    "%lld marks": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld mark"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld marks"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个标记"
+          }
+        }
+      }
+    },
+    "%lld matches": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld match"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld matches"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个匹配项"
+          }
+        }
+      }
+    },
+    "%lld min": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 分钟"
+          }
+        }
+      }
+    },
+    "%lld parts": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld part"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld parts"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个片段"
+          }
+        }
+      }
+    },
+    "%lld recordings": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld recording"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld recordings"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 条录音"
+          }
+        }
+      }
+    },
+    "%lld recordings to send": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 条录音待发送"
+          }
+        }
+      }
+    },
+    "%lld s": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 秒"
+          }
+        }
+      }
+    },
+    "%lld s · %lld s": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 秒 · %lld 秒"
+          }
+        }
+      }
+    },
+    "%lld s →": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 秒 →"
+          }
+        }
+      }
+    },
+    "%lld seconds": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 秒"
+          }
+        }
+      }
+    },
+    "%lld speakers": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld speaker"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld speakers"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 位说话人"
+          }
+        }
+      }
+    },
+    "%lld times": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld time"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld times"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 次"
+          }
+        }
+      }
+    },
+    "%lld today · %lld h %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天 %lld 条 · %lld 小时 %@ 分"
+          }
+        }
+      }
+    },
+    "%lld today · %lld min": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天 %lld 条 · %lld 分钟"
+          }
+        }
+      }
+    },
+    "%lld transcripts": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 份转写文本"
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld transcript"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld transcripts"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "**Also**  jotto on your watch face or Smart Stack, or say “Record with jotto”.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**还可以**轻点表盘或智能叠放中的 jotto，或说“用 jotto 录音”。"
+          }
+        }
+      }
+    },
+    "**Also**  the Smart Stack, or say “Record with jotto”.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**还可以**从智能叠放启动，或说“用 jotto 录音”。"
+          }
+        }
+      }
+    },
+    "/ %@": {
+      "shouldTranslate": false
+    },
+    "0:0%lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0:0%lld"
+          }
+        }
+      }
+    },
+    "0:0%lld · to iPhone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0:0%lld · 发往 iPhone"
+          }
+        }
+      }
+    },
+    "1 recording to send": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 条录音待发送"
+          }
+        }
+      }
+    },
+    "1 year": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 年"
+          }
+        }
+      }
+    },
+    "950 MB": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "950 MB"
+          }
+        }
+      }
+    },
+    "A model service in China mainland. One key for transcription and polish.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中国大陆的模型服务。一个密钥即可转写和润色。"
+          }
+        }
+      }
+    },
+    "A name for where they go, like Email or Obsidian. Each name keeps its own track of what it has had.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为接收位置取名，例如“电子邮件”或“Obsidian”。每个名称都有独立的发送记录。"
+          }
+        }
+      }
+    },
+    "A recording's transcript as text, laid out by a send template. Use it with Find Recordings, or with the recording Stop Recording gives.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "获取录音的转写文本，并按发送模板排版。可搭配“查找录音”使用，也可使用“停止录音”返回的录音。"
+          }
+        }
+      }
+    },
+    "A template": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模板"
+          }
+        }
+      }
+    },
+    "API key": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API 密钥"
+          }
+        }
+      }
+    },
+    "About": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关于"
+          }
+        }
+      }
+    },
+    "Acknowledgements": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "致谢"
+          }
+        }
+      }
+    },
+    "Action Button": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作按钮"
+          }
+        }
+      }
+    },
+    "Add the place": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加地点"
+          }
+        }
+      }
+    },
+    "Address": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地址"
+          }
+        }
+      }
+    },
+    "After the tap": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点后"
+          }
+        }
+      }
+    },
+    "Afternoon recording": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下午的录音"
+          }
+        }
+      }
+    },
+    "Alibaba Cloud": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阿里云"
+          }
+        }
+      }
+    },
+    "Alibaba Cloud's model service (Bailian). One key for transcription and polish. Recommended.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阿里云的模型服务（百炼）。一个密钥即可转写和润色。推荐。"
+          }
+        }
+      }
+    },
+    "Alibaba Cloud. One key for everything. Recommended.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阿里云提供，一个密钥即可使用所有功能。推荐。"
+          }
+        }
+      }
+    },
+    "All days": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有日期"
+          }
+        }
+      }
+    },
+    "All languages": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有语言"
+          }
+        }
+      }
+    },
+    "Allow": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许"
+          }
+        }
+      }
+    },
+    "Allow Once": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许一次"
+          }
+        }
+      }
+    },
+    "Allow While Using App": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 App 时允许"
+          }
+        }
+      }
+    },
+    "Allow in Settings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前往设置允许"
+          }
+        }
+      }
+    },
+    "Allow location": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许访问位置"
+          }
+        }
+      }
+    },
+    "Allow notifications": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许通知"
+          }
+        }
+      }
+    },
+    "Allow “jotto” to also use your location even when you are not using the app?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即使未使用 App，也允许“jotto”使用你的位置吗？"
+          }
+        }
+      }
+    },
+    "Allow “jotto” to use your location?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许“jotto”使用你的位置吗？"
+          }
+        }
+      }
+    },
+    "Allowed": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "授权范围"
+          }
+        }
+      }
+    },
+    "Always": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "始终"
+          }
+        }
+      }
+    },
+    "And who reads the feedback?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "那谁来读这些反馈呢？"
+          }
+        }
+      }
+    },
+    "Another model": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他模型"
+          }
+        }
+      }
+    },
+    "Another service in China mainland that takes the same requests, like DeepSeek. The address and the key both come from that service.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他支持相同请求格式的中国大陆服务，例如 DeepSeek。地址和密钥均由服务商提供。"
+          }
+        }
+      }
+    },
+    "Another, like provider/model": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他模型，例如 provider/model"
+          }
+        }
+      }
+    },
+    "Any other model goes in as OpenRouter names it, like provider/model. Return to use it.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要使用其他模型，请按 OpenRouter 上的名称输入，例如 provider/model，然后按回车键。"
+          }
+        }
+      }
+    },
+    "Any other model goes in as your service names it. Return to use it.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要使用其他模型，请按服务商提供的名称输入，然后按回车键。"
+          }
+        }
+      }
+    },
+    "Any service built like OpenAI's, at its address.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入服务地址即可使用兼容 OpenAI 接口的服务。"
+          }
+        }
+      }
+    },
+    "Apache License 2.0": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apache 许可证 2.0"
+          }
+        }
+      }
+    },
+    "Apple Watch Ultra": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch Ultra"
+          }
+        }
+      }
+    },
+    "As": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "格式"
+          }
+        }
+      }
+    },
+    "At %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在%@"
+          }
+        }
+      }
+    },
+    "Attach the audio": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "附上音频"
+          }
+        }
+      }
+    },
+    "Audio goes from this iPhone straight to %@. You pay them, not jotto.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频会从这台 iPhone 直接发送到 %@。费用由服务商收取，jotto 不收费。"
+          }
+        }
+      }
+    },
+    "Audio no longer kept": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频已不再保留"
+          }
+        }
+      }
+    },
+    "Audio segments": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频片段"
+          }
+        }
+      }
+    },
+    "Back": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回"
+          }
+        }
+      }
+    },
+    "Bailian": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "百炼"
+          }
+        }
+      }
+    },
+    "Before the tap": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点前"
+          }
+        }
+      }
+    },
+    "Beta": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测试版"
+          }
+        }
+      }
+    },
+    "Book the table for Saturday at eight, and ask Sam to bring the cake.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "订周六晚上八点的位子，再让山姆带上蛋糕。"
+          }
+        }
+      }
+    },
+    "Built in": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内置"
+          }
+        }
+      }
+    },
+    "Buttons": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按钮"
+          }
+        }
+      }
+    },
+    "Can't play this recording": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法播放这段录音"
+          }
+        }
+      }
+    },
+    "Can't reach the download server yet. It keeps trying; Apple's model works meanwhile.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂时无法连接下载服务器。jotto 会继续重试，期间可使用 Apple 的模型。"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        }
+      }
+    },
+    "Change": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更改"
+          }
+        }
+      }
+    },
+    "Change processing": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更改处理方式"
+          }
+        }
+      }
+    },
+    "Change to Always": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改为“始终”"
+          }
+        }
+      }
+    },
+    "Change to Always Allow": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更改为始终允许"
+          }
+        }
+      }
+    },
+    "Choose **Record or Mark**": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择**录音或标记**"
+          }
+        }
+      }
+    },
+    "Choose **jotto**": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择 **jotto**"
+          }
+        }
+      }
+    },
+    "Cleaning up": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在整理"
+          }
+        }
+      }
+    },
+    "Clear": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除"
+          }
+        }
+      }
+    },
+    "Clear address": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空地址"
+          }
+        }
+      }
+    },
+    "Clear instruction": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除指令"
+          }
+        }
+      }
+    },
+    "Clear key": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空密钥"
+          }
+        }
+      }
+    },
+    "Clear model": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空模型"
+          }
+        }
+      }
+    },
+    "Clear name": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除名称"
+          }
+        }
+      }
+    },
+    "Clear title": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除标题"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭"
+          }
+        }
+      }
+    },
+    "Coffee with Priya": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "和普里娅喝咖啡"
+          }
+        }
+      }
+    },
+    "Continue": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续"
+          }
+        }
+      }
+    },
+    "Copied": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制"
+          }
+        }
+      }
+    },
+    "Copy": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制"
+          }
+        }
+      }
+    },
+    "Copy with time": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制并附带时间戳"
+          }
+        }
+      }
+    },
+    "Copy with times": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制并附带时间戳"
+          }
+        }
+      }
+    },
+    "Couldn't check": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法验证"
+          }
+        }
+      }
+    },
+    "Couldn't cut the audio. %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法裁剪音频。%@"
+          }
+        }
+      }
+    },
+    "Couldn't do that": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作失败"
+          }
+        }
+      }
+    },
+    "Couldn't download. Tap to try again": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载失败。轻点重试"
+          }
+        }
+      }
+    },
+    "Couldn't get the speech model": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法获取语音模型"
+          }
+        }
+      }
+    },
+    "Couldn't reach the App Store. Check the connection, then try again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法连接到 App Store。请检查网络连接后重试。"
+          }
+        }
+      }
+    },
+    "Couldn't reach the transcription service. %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法连接到转写服务。%@"
+          }
+        }
+      }
+    },
+    "Couldn't reach your watch. Stop it on your wrist": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法连接手表，请在手表上停止录音"
+          }
+        }
+      }
+    },
+    "Couldn't record": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法录音"
+          }
+        }
+      }
+    },
+    "Couldn't start recording. %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法开始录音。%@"
+          }
+        }
+      }
+    },
+    "Couldn't trim it": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法剪辑录音"
+          }
+        }
+      }
+    },
+    "Cut: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剪掉：%@"
+          }
+        }
+      }
+    },
+    "Cuts %@ from the end": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从结尾剪掉 %@"
+          }
+        }
+      }
+    },
+    "Cuts %@ from the start": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从开头剪掉 %@"
+          }
+        }
+      }
+    },
+    "Cuts %@ from the start, %@ from the end": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从开头剪掉 %@，从结尾剪掉 %@"
+          }
+        }
+      }
+    },
+    "Date": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日期"
+          }
+        }
+      }
+    },
+    "Day": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日期"
+          }
+        }
+      }
+    },
+    "Day's Transcripts": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当天的转写文本"
+          }
+        }
+      }
+    },
+    "Days": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日历"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除"
+          }
+        }
+      }
+    },
+    "Delete %@?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除“%@”？"
+          }
+        }
+      }
+    },
+    "Delete template": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除模板"
+          }
+        }
+      }
+    },
+    "Delete this recording?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除这条录音？"
+          }
+        }
+      }
+    },
+    "Destination": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目的地"
+          }
+        }
+      }
+    },
+    "Didn't work": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不可用"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        }
+      }
+    },
+    "Don’t Allow": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不允许"
+          }
+        }
+      }
+    },
+    "Double tap": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点两下"
+          }
+        }
+      }
+    },
+    "Downloaded": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已下载"
+          }
+        }
+      }
+    },
+    "Downloaded, but it didn't load. %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载已完成，但加载失败。%@"
+          }
+        }
+      }
+    },
+    "Downloading · %lld%%": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在下载 · %lld%%"
+          }
+        }
+      }
+    },
+    "Downloads with jotto open": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 jotto 时下载"
+          }
+        }
+      }
+    },
+    "Drag either edge": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖动任一侧边缘"
+          }
+        }
+      }
+    },
+    "Each recording keeps where it was said, and your watch's recordings turn into text as you talk, even with this iPhone locked. Locations stay on this iPhone.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每段录音都会记录所在地点。即使这台 iPhone 已锁定，手表录音也能边说边转写。位置信息只保存在这台 iPhone 上。"
+          }
+        }
+      }
+    },
+    "End": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "终点"
+          }
+        }
+      }
+    },
+    "End section": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结束片段"
+          }
+        }
+      }
+    },
+    "Ends with": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结尾"
+          }
+        }
+      }
+    },
+    "Evening recording": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晚间的录音"
+          }
+        }
+      }
+    },
+    "Every finished recording from a day, in order, as one text laid out by a send template. Leave the day empty for today.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按时间顺序将某天所有已处理完成的录音合并为一份转写文本，并按发送模板排版。日期留空则使用今天。"
+          }
+        }
+      }
+    },
+    "Every recording keeps its place": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为每段录音保留地点"
+          }
+        }
+      }
+    },
+    "Every recording keeps its place, and so does a paragraph said somewhere new. Places stay on this iPhone; they go with a recording only when you add them.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每段录音都会记录地点。换个地方说话时，相应的段落也会记录新地点。地点仅保存在此 iPhone 上，只有你选择添加时才会随录音一起发送。"
+          }
+        }
+      }
+    },
+    "Every word, with the cuts struck through": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留每个字，删去的内容用删除线标出"
+          }
+        }
+      }
+    },
+    "Export all": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部导出"
+          }
+        }
+      }
+    },
+    "File Name": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件名"
+          }
+        }
+      }
+    },
+    "Files from the watch": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来自手表的文件"
+          }
+        }
+      }
+    },
+    "Files or Mail": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“文件”或“邮件”"
+          }
+        }
+      }
+    },
+    "For a longer part, tap [ ] to start a section and again to end it. One left open ends after 10 minutes.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要标记更长的片段，轻点 [ ] 开始标记区间，再点一次结束。未手动结束的区间会在 10 分钟后自动结束。"
+          }
+        }
+      }
+    },
+    "For services built to the same standard as OpenAI's, like Groq, Together or OpenAI itself. The address and the key both come from that service.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持 OpenAI 接口标准的服务，例如 Groq、Together 或 OpenAI 自身。地址和密钥均由服务商提供。"
+          }
+        }
+      }
+    },
+    "Forever": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "永久"
+          }
+        }
+      }
+    },
+    "Formats with": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用于排版"
+          }
+        }
+      }
+    },
+    "Formatted": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整理版"
+          }
+        }
+      }
+    },
+    "Formatting": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在排版"
+          }
+        }
+      }
+    },
+    "Formatting · %lld of %lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在排版 · %lld/%lld"
+          }
+        }
+      }
+    },
+    "Free. Nothing leaves your phone.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免费。所有数据都留在手机上。"
+          }
+        }
+      }
+    },
+    "Frees %@. New recordings go back to Apple's model; you can download it again any time.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可释放 %@ 空间。新录音将恢复使用 Apple 的模型，你可以随时重新下载此模型。"
+          }
+        }
+      }
+    },
+    "From %@ to %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从 %@ 到 %@"
+          }
+        }
+      }
+    },
+    "Get Finished Transcripts": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "获取已完成的转写文本"
+          }
+        }
+      }
+    },
+    "Get Latest Transcript": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "获取最新转写文本"
+          }
+        }
+      }
+    },
+    "Get Transcript": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "获取转写文本"
+          }
+        }
+      }
+    },
+    "Get a %@ key, and what it costs": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "获取 %@ 密钥并查看费用"
+          }
+        }
+      }
+    },
+    "Get a Day's Transcripts": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "获取某天的转写文本"
+          }
+        }
+      }
+    },
+    "Get an %@ key, and what it costs": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "获取 %@ 密钥并查看费用"
+          }
+        }
+      }
+    },
+    "Get finished transcripts not yet sent to ${destination} with ${template}": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "获取尚未发送到${destination}的已完成转写文本，使用模板${template}"
+          }
+        }
+      }
+    },
+    "Get it · %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载 · %@"
+          }
+        }
+      }
+    },
+    "Get the latest transcript with ${template}": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用${template}获取最新转写文本"
+          }
+        }
+      }
+    },
+    "Get the transcript of ${recording} with ${template}": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "获取${recording}的转写文本，使用模板${template}"
+          }
+        }
+      }
+    },
+    "Get transcripts from ${day} with ${template}": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "获取${day}的转写文本，使用模板${template}"
+          }
+        }
+      }
+    },
+    "Getting it ready…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在准备…"
+          }
+        }
+      }
+    },
+    "Getting the %@ speech model ready": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在准备 %@ 语音模型"
+          }
+        }
+      }
+    },
+    "Getting the speech model ready": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在准备语音模型"
+          }
+        }
+      }
+    },
+    "Has recordings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有录音"
+          }
+        }
+      }
+    },
+    "Hear the end": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "试听结尾"
+          }
+        }
+      }
+    },
+    "Help and feedback": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帮助与反馈"
+          }
+        }
+      }
+    },
+    "Hides the choices": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收起选项"
+          }
+        }
+      }
+    },
+    "Hides the models": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收起模型列表"
+          }
+        }
+      }
+    },
+    "Highlight": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标为重点"
+          }
+        }
+      }
+    },
+    "Highlights": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重点"
+          }
+        }
+      }
+    },
+    "Highlights as notes": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将重点整理成笔记"
+          }
+        }
+      }
+    },
+    "Hold for a second to stop": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住一秒停止录音"
+          }
+        }
+      }
+    },
+    "Hold the dot to stop": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "长按圆点停止录音"
+          }
+        }
+      }
+    },
+    "How a recording becomes text": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音如何变成文字"
+          }
+        }
+      }
+    },
+    "How your recordings turn into text.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音如何转成文字。"
+          }
+        }
+      }
+    },
+    "In Shortcuts, under Automation": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在“快捷指令”的“自动化”中创建"
+          }
+        }
+      }
+    },
+    "In jotto, on this iPhone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在这台 iPhone 的 jotto 中"
+          }
+        }
+      }
+    },
+    "In the Watch app": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Watch App 中"
+          }
+        }
+      }
+    },
+    "Install": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装"
+          }
+        }
+      }
+    },
+    "Installed": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已安装"
+          }
+        }
+      }
+    },
+    "Instruction, at the top": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "置于开头的指令"
+          }
+        }
+      }
+    },
+    "Is Ready": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "是否已准备好"
+          }
+        }
+      }
+    },
+    "It answered %lld; jotto will try again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务返回了状态码 %lld，jotto 将重试。"
+          }
+        }
+      }
+    },
+    "Just the transcript": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅转写文本"
+          }
+        }
+      }
+    },
+    "Keep %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留 %@"
+          }
+        }
+      }
+    },
+    "Keep Only While Using": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅在使用期间允许"
+          }
+        }
+      }
+    },
+    "Keep at least a few seconds.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请至少保留几秒钟。"
+          }
+        }
+      }
+    },
+    "Keep audio": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频保留时间"
+          }
+        }
+      }
+    },
+    "Keep holding to stop · let go to keep recording": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续按住以停止录音 · 松开以继续录音"
+          }
+        }
+      }
+    },
+    "Kept by watchOS": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由 watchOS 控制"
+          }
+        }
+      }
+    },
+    "Kept on your watch": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保存在手表上"
+          }
+        }
+      }
+    },
+    "Kept: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留：%@"
+          }
+        }
+      }
+    },
+    "Know when\nit's written.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "转写完成，\n马上通知你。"
+          }
+        }
+      }
+    },
+    "Languages": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "转写语言"
+          }
+        }
+      }
+    },
+    "Larger models, run by the service": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用服务商运行的更大模型"
+          }
+        }
+      }
+    },
+    "Larger models. You pay the service.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可用更大的模型。费用直接付给服务商。"
+          }
+        }
+      }
+    },
+    "Later": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "稍后"
+          }
+        }
+      }
+    },
+    "Latest Transcript": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最新转写文本"
+          }
+        }
+      }
+    },
+    "Leave empty for the one you used last.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "留空则使用上次用过的模板。"
+          }
+        }
+      }
+    },
+    "Length": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时长"
+          }
+        }
+      }
+    },
+    "Let go to keep recording": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "松开继续录音"
+          }
+        }
+      }
+    },
+    "Let's meet by the east gate at ten, then walk down to the water.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我们十点在东门见，然后走到水边去。"
+          }
+        }
+      }
+    },
+    "Like “Mission District” on Days and on the transcript.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "例如，在“日历”和转写文本中显示“米慎区”。"
+          }
+        }
+      }
+    },
+    "List every to-do in this conversation, with who owns it and when it is due. Reply as a checklist.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请用清单列出对话中的所有待办事项，注明每项的负责人和截止时间。"
+          }
+        }
+      }
+    },
+    "Listening": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在聆听"
+          }
+        }
+      }
+    },
+    "Listening for · %lld of %lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "识别语言 · 已选 %lld 种，最多 %lld 种"
+          }
+        }
+      }
+    },
+    "Listening. Text arrives about a minute behind": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在聆听，转写文本约延迟一分钟显示"
+          }
+        }
+      }
+    },
+    "Loading audio": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在加载音频"
+          }
+        }
+      }
+    },
+    "Location": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "位置"
+          }
+        }
+      }
+    },
+    "Location is off for jotto in Settings, so recordings don't keep a place.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“设置”中已关闭 jotto 的定位权限，录音不会记录地点。"
+          }
+        }
+      }
+    },
+    "Location, and text\nas you record": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录地点，\n边录边转写"
+          }
+        }
+      }
+    },
+    "Long": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "长"
+          }
+        }
+      }
+    },
+    "Looking for your Apple Watch": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在查找你的 Apple Watch"
+          }
+        }
+      }
+    },
+    "Low accuracy: the area, not the address": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "低精度定位，只记录大致区域，不记录具体地址"
+          }
+        }
+      }
+    },
+    "Make the automation": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "创建自动化"
+          }
+        }
+      }
+    },
+    "Many languages · %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持多种语言 · %@"
+          }
+        }
+      }
+    },
+    "Many languages, even mixed": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持多种语言，也可混合使用"
+          }
+        }
+      }
+    },
+    "Mark": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标记"
+          }
+        }
+      }
+    },
+    "Mark This Moment": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标记此刻"
+          }
+        }
+      }
+    },
+    "Mark Without Opening": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不打开应用直接标记"
+          }
+        }
+      }
+    },
+    "Mark the highlights": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标记重点"
+          }
+        }
+      }
+    },
+    "Mark this moment": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标记此刻"
+          }
+        }
+      }
+    },
+    "Markdown": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markdown"
+          }
+        }
+      }
+    },
+    "Marked at %@.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在 %@ 处标记。"
+          }
+        }
+      }
+    },
+    "Marked · %lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已标记 · %lld"
+          }
+        }
+      }
+    },
+    "Marks a highlight in the current recording without opening jotto.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无需打开 jotto，即可在当前录音中标记重点。"
+          }
+        }
+      }
+    },
+    "Marks a highlight in the recording under way, without opening jotto.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无需打开 jotto，即可在当前录音中标记重点。"
+          }
+        }
+      }
+    },
+    "Mixed languages": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "混合语言"
+          }
+        }
+      }
+    },
+    "Mixed languages, heard better": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更准确地识别混合语言"
+          }
+        }
+      }
+    },
+    "Mixed: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "混合语言：%@"
+          }
+        }
+      }
+    },
+    "Models": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模型"
+          }
+        }
+      }
+    },
+    "Moment": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中"
+          }
+        }
+      }
+    },
+    "Moment at %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标记时刻 %@"
+          }
+        }
+      }
+    },
+    "Moment · %@ – %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时刻 · %@ 至 %@"
+          }
+        }
+      }
+    },
+    "More": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更多"
+          }
+        }
+      }
+    },
+    "More text is on its way": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在生成更多转写文本"
+          }
+        }
+      }
+    },
+    "Morning recording": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上午的录音"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名称"
+          }
+        }
+      }
+    },
+    "New": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建"
+          }
+        }
+      }
+    },
+    "New template": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建模板"
+          }
+        }
+      }
+    },
+    "Night recording": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜间的录音"
+          }
+        }
+      }
+    },
+    "No API key yet. Add one in Settings → Processing.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未设置 API 密钥。请在“设置”→“处理”中添加。"
+          }
+        }
+      }
+    },
+    "No Apple Watch paired": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未配对 Apple Watch"
+          }
+        }
+      }
+    },
+    "No audio yet": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无音频"
+          }
+        }
+      }
+    },
+    "No highlights were marked in this recording.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这段录音没有标记重点。"
+          }
+        }
+      }
+    },
+    "No instruction": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无指令"
+          }
+        }
+      }
+    },
+    "No matches": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有找到匹配项"
+          }
+        }
+      }
+    },
+    "No recordings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有录音"
+          }
+        }
+      }
+    },
+    "Not allowed": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不允许"
+          }
+        }
+      }
+    },
+    "Not asked": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未询问"
+          }
+        }
+      }
+    },
+    "Not now": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂不"
+          }
+        }
+      }
+    },
+    "Not on this iPhone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 iPhone 不支持"
+          }
+        }
+      }
+    },
+    "Not on your Apple Watch yet": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch 尚未安装 jotto"
+          }
+        }
+      }
+    },
+    "Not set": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未设置"
+          }
+        }
+      }
+    },
+    "Not yet": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没到这一天"
+          }
+        }
+      }
+    },
+    "Note where you record": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录录音地点"
+          }
+        }
+      }
+    },
+    "Nothing clear enough to write down. Check the language in Settings.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未能识别出清晰的语音。请在设置中检查转写语言。"
+          }
+        }
+      }
+    },
+    "Nothing is recording.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前未在录音。"
+          }
+        }
+      }
+    },
+    "Nothing said here": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此处无人说话"
+          }
+        }
+      }
+    },
+    "Nothing to set": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无需设置"
+          }
+        }
+      }
+    },
+    "Nothing to write down": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有可转写的内容"
+          }
+        }
+      }
+    },
+    "Nothing was recorded that day.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当天没有录音。"
+          }
+        }
+      }
+    },
+    "Nothing was said here": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此处无人说话"
+          }
+        }
+      }
+    },
+    "Nothing yet today": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天还没有录音"
+          }
+        }
+      }
+    },
+    "Notifies": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发出通知"
+          }
+        }
+      }
+    },
+    "Notify when ready": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "处理完成后通知我"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "好"
+          }
+        }
+      }
+    },
+    "Off": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭"
+          }
+        }
+      }
+    },
+    "On": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启"
+          }
+        }
+      }
+    },
+    "On this iPhone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在这台 iPhone 上"
+          }
+        }
+      }
+    },
+    "On your watch": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在手表上"
+          }
+        }
+      }
+    },
+    "On your watch face": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从表盘启动"
+          }
+        }
+      }
+    },
+    "On your watch · %@ to send": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在手表上 · 待发送 %@"
+          }
+        }
+      }
+    },
+    "On-device transcription isn't available for %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备不支持离线转写 %@。"
+          }
+        }
+      }
+    },
+    "On-device transcription isn't available on this iPhone.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 iPhone 不支持本地转写。"
+          }
+        }
+      }
+    },
+    "One key for everything.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一个密钥即可使用所有功能。"
+          }
+        }
+      }
+    },
+    "One key for everything. Recommended.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一个密钥即可使用所有功能。推荐。"
+          }
+        }
+      }
+    },
+    "One key for transcription and polish. Recommended.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一个密钥即可转写和润色。推荐。"
+          }
+        }
+      }
+    },
+    "One tap opens jotto ready to go, then double tap. On your watch:": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点一下打开 jotto，再用轻点两下手势开始录音。请在手表上按以下步骤设置："
+          }
+        }
+      }
+    },
+    "One tap opens jotto ready to go. On your watch:": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点一下即可打开 jotto，准备录音。请在手表上按以下步骤设置："
+          }
+        }
+      }
+    },
+    "Only while recording and transcribing": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅在录音和转写时使用定位"
+          }
+        }
+      }
+    },
+    "Open": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开"
+          }
+        }
+      }
+    },
+    "Open **Settings › Action Button**": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开**设置 › 操作按钮**"
+          }
+        }
+      }
+    },
+    "Open Recording": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开录音"
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开设置"
+          }
+        }
+      }
+    },
+    "Open in": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "默认打开"
+          }
+        }
+      }
+    },
+    "Open jotto to transcribe it. It keeps going if you lock your iPhone.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 jotto 开始转写。锁定 iPhone 后，转写仍会继续。"
+          }
+        }
+      }
+    },
+    "Open the Watch app": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 Watch App"
+          }
+        }
+      }
+    },
+    "Opens a recording's transcript in jotto.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 jotto 中打开录音的转写文本。"
+          }
+        }
+      }
+    },
+    "Opens in Maps": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在“地图”中打开"
+          }
+        }
+      }
+    },
+    "Optional. For example: list every to-do, with who owns it.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可选。例如，列出所有待办事项和各自的负责人。"
+          }
+        }
+      }
+    },
+    "Original": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原文"
+          }
+        }
+      }
+    },
+    "Original, word for word": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "逐字原文"
+          }
+        }
+      }
+    },
+    "Other languages…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他语言…"
+          }
+        }
+      }
+    },
+    "Other service": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他服务"
+          }
+        }
+      }
+    },
+    "Page %lld of %lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %lld 页，共 %lld 页"
+          }
+        }
+      }
+    },
+    "Paste your key": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粘贴密钥"
+          }
+        }
+      }
+    },
+    "Pause": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂停"
+          }
+        }
+      }
+    },
+    "Paused": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已暂停"
+          }
+        }
+      }
+    },
+    "Paused by another app": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他应用导致录音暂停"
+          }
+        }
+      }
+    },
+    "Paused while the microphone is in use · carries on after": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麦克风被占用，录音已暂停 · 空闲后会自动继续"
+          }
+        }
+      }
+    },
+    "Pick a day": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择日期"
+          }
+        }
+      }
+    },
+    "Pick another day": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择其他日期"
+          }
+        }
+      }
+    },
+    "Pick one each time you send.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每次发送时选择一个模板。"
+          }
+        }
+      }
+    },
+    "Pinch twice": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两指互点两下"
+          }
+        }
+      }
+    },
+    "Places stay on this iPhone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地点仅保存在此 iPhone 上"
+          }
+        }
+      }
+    },
+    "Plain text": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "纯文本"
+          }
+        }
+      }
+    },
+    "Play": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放"
+          }
+        }
+      }
+    },
+    "Play from %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从 %@ 开始播放"
+          }
+        }
+      }
+    },
+    "Playback speed": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放速度"
+          }
+        }
+      }
+    },
+    "Position": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放位置"
+          }
+        }
+      }
+    },
+    "Precise Location is off for jotto, so places are only roughly right.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jotto 的“精确位置”已关闭，只能记录大致地点。"
+          }
+        }
+      }
+    },
+    "Prefer While Using? Then jotto stays running from the last time you open it, and iOS shows the location arrow.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "想选“使用 App 期间”？这样每次打开 jotto 后，它都会持续运行，iOS 也会显示定位箭头。"
+          }
+        }
+      }
+    },
+    "Preparing audio": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在准备音频"
+          }
+        }
+      }
+    },
+    "Preparing the file": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在准备文件"
+          }
+        }
+      }
+    },
+    "Press": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按一下"
+          }
+        }
+      }
+    },
+    "Privacy policy": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐私政策"
+          }
+        }
+      }
+    },
+    "Processing": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "处理"
+          }
+        }
+      }
+    },
+    "Puts a star on what's being said now in the recording going on, the same as tapping the star. The highlight reaches back and forward as set in jotto's settings.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为录音中此刻说的话加上星标，效果与轻点星标相同。重点涵盖此刻前后的时长取决于 jotto 中的设置。"
+          }
+        }
+      }
+    },
+    "Quick": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "短"
+          }
+        }
+      }
+    },
+    "Received": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已接收"
+          }
+        }
+      }
+    },
+    "Recent": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近搜索"
+          }
+        }
+      }
+    },
+    "Record": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音"
+          }
+        }
+      }
+    },
+    "Record on this iPhone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用这台 iPhone 录音"
+          }
+        }
+      }
+    },
+    "Record on your Apple Watch. A minute after each part, the words are on your iPhone, cleaned up.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 Apple Watch 录音。每段录完一分钟后，就能在 iPhone 上看到整理好的文字。"
+          }
+        }
+      }
+    },
+    "Record or Mark": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音或标记"
+          }
+        }
+      }
+    },
+    "Record with jotto": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 jotto 录音"
+          }
+        }
+      }
+    },
+    "Recorded at %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音地点：%@"
+          }
+        }
+      }
+    },
+    "Recorded in %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@录音时长"
+          }
+        }
+      }
+    },
+    "Recorded with jotto": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 jotto 录制"
+          }
+        }
+      }
+    },
+    "Recording": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音"
+          }
+        }
+      }
+    },
+    "Recording happens\non your wrist.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用手表，\n随时录音。"
+          }
+        }
+      }
+    },
+    "Recording on this phone.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在这部手机上录音。"
+          }
+        }
+      }
+    },
+    "Recording on your watch.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在手表上录音。"
+          }
+        }
+      }
+    },
+    "Recording paused": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音已暂停"
+          }
+        }
+      }
+    },
+    "Recording ready": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音已就绪"
+          }
+        }
+      }
+    },
+    "Recording saved": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音已保存"
+          }
+        }
+      }
+    },
+    "Recording · 0:0%lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在录音 · 0:0%lld"
+          }
+        }
+      }
+    },
+    "Recording. Open it": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在录音。轻点打开"
+          }
+        }
+      }
+    },
+    "Recordings from your watch land here, cleaned up, a minute after each part.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手表录音会分段传到这里。每段结束约一分钟后，就能看到整理好的文字。"
+          }
+        }
+      }
+    },
+    "Recordings turn into text while jotto is closed. A notice tells you when one is ready, with its title.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即使关闭 jotto，录音也会继续转写。转写完成后，你会收到一条带有录音标题的通知。"
+          }
+        }
+      }
+    },
+    "Records": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音"
+          }
+        }
+      }
+    },
+    "Remember where\nyou said it.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记下每次录音的\n地点。"
+          }
+        }
+      }
+    },
+    "Remove": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除"
+          }
+        }
+      }
+    },
+    "Remove %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除 %@"
+          }
+        }
+      }
+    },
+    "Remove %@?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除 %@？"
+          }
+        }
+      }
+    },
+    "Rename": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重命名"
+          }
+        }
+      }
+    },
+    "Saturday dinner": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "周六晚餐"
+          }
+        }
+      }
+    },
+    "Save as New Recording": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存储为新录音"
+          }
+        }
+      }
+    },
+    "Saved": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保存"
+          }
+        }
+      }
+    },
+    "Saved · 0:0%lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保存 · 0:0%lld"
+          }
+        }
+      }
+    },
+    "Search": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索"
+          }
+        }
+      }
+    },
+    "Search every recording": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索全部录音"
+          }
+        }
+      }
+    },
+    "Searching": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索中"
+          }
+        }
+      }
+    },
+    "Section": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "片段"
+          }
+        }
+      }
+    },
+    "Section %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "片段 %@"
+          }
+        }
+      }
+    },
+    "Section from %@ to %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "片段从 %@ 到 %@"
+          }
+        }
+      }
+    },
+    "Section open": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "片段标记中"
+          }
+        }
+      }
+    },
+    "Section open · %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "片段标记中 · %@"
+          }
+        }
+      }
+    },
+    "Section · %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "片段 · %@"
+          }
+        }
+      }
+    },
+    "Sections": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "区间"
+          }
+        }
+      }
+    },
+    "Send": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送"
+          }
+        }
+      }
+    },
+    "Send Template": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送模板"
+          }
+        }
+      }
+    },
+    "Send automatically": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动发送"
+          }
+        }
+      }
+    },
+    "Send the day": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送当天的录音"
+          }
+        }
+      }
+    },
+    "Sends to": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送到"
+          }
+        }
+      }
+    },
+    "Sends when iPhone is near": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone 靠近时自动发送"
+          }
+        }
+      }
+    },
+    "Send…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送…"
+          }
+        }
+      }
+    },
+    "Series 9 and later": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series 9 及更新机型"
+          }
+        }
+      }
+    },
+    "Service": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务"
+          }
+        }
+      }
+    },
+    "Set once": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只需设置一次"
+          }
+        }
+      }
+    },
+    "Set up": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置"
+          }
+        }
+      }
+    },
+    "Shows it in the transcript": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在转写文本中显示"
+          }
+        }
+      }
+    },
+    "Shows the choices": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展开选项"
+          }
+        }
+      }
+    },
+    "Shows the models to choose from": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展开可选模型列表"
+          }
+        }
+      }
+    },
+    "SiliconFlow": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "硅基流动"
+          }
+        }
+      }
+    },
+    "Since %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 开始"
+          }
+        }
+      }
+    },
+    "Since %@ · %lld marks": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 开始 · %lld 个标记"
+          }
+        }
+      }
+    },
+    "Since %@ · 1 mark": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 开始 · 1 个标记"
+          }
+        }
+      }
+    },
+    "Since %@ · hold the dot to stop": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从 %@ 开始 · 按住圆点停止录音"
+          }
+        }
+      }
+    },
+    "Source code": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "源代码"
+          }
+        }
+      }
+    },
+    "Speaker": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "说话人"
+          }
+        }
+      }
+    },
+    "Speaker %lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "说话人 %lld"
+          }
+        }
+      }
+    },
+    "Speech to text": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语音转文字"
+          }
+        }
+      }
+    },
+    "Start": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起点"
+          }
+        }
+      }
+    },
+    "Start Recording": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始录音"
+          }
+        }
+      }
+    },
+    "Start from your wrist, without looking for jotto first.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直接在手腕上开始录音，无需先找到 jotto。"
+          }
+        }
+      }
+    },
+    "Start or end a section": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始或结束片段"
+          }
+        }
+      }
+    },
+    "Start recording": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始录音"
+          }
+        }
+      }
+    },
+    "Start section": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始片段"
+          }
+        }
+      }
+    },
+    "Starts a jotto recording: on your watch if jotto is open there, otherwise on this phone. Gives the recording, so a later step can open it or get its transcript.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果手表上已打开 jotto，就在手表上开始录音，否则在这部手机上开始录音。后续步骤可以打开返回的录音或获取其转写文本。"
+          }
+        }
+      }
+    },
+    "Starts a recording": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始录音"
+          }
+        }
+      }
+    },
+    "Starts like this": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开头预览"
+          }
+        }
+      }
+    },
+    "Starts recording, or marks a highlight if jotto is already recording.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始录音。如果 jotto 正在录音，则标记重点。"
+          }
+        }
+      }
+    },
+    "Starts recording, or marks a highlight while recording.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始录音，或在录音时标记重点。"
+          }
+        }
+      }
+    },
+    "Starts with": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开头"
+          }
+        }
+      }
+    },
+    "Still recording. Text arrives about a minute behind": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仍在录音，转写文本约延迟一分钟显示"
+          }
+        }
+      }
+    },
+    "Stop Recording": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止录音"
+          }
+        }
+      }
+    },
+    "Stop downloading": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止下载"
+          }
+        }
+      }
+    },
+    "Stop recording": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止录音"
+          }
+        }
+      }
+    },
+    "Stopped. The transcript follows in about a minute.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已停止录音。约一分钟后即可查看转写文本。"
+          }
+        }
+      }
+    },
+    "Stopping on your watch": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在手表上停止录音"
+          }
+        }
+      }
+    },
+    "Stops the jotto recording going on, on this phone or on your watch, and gives that recording. Its transcript is usually ready about a minute later: jotto posts a notice then, which an automation can pick up.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止这部手机或手表上正在进行的 jotto 录音，并返回该录音。转写文本通常会在约一分钟后准备好，届时 jotto 会发出通知，可用于触发自动化。"
+          }
+        }
+      }
+    },
+    "Summary": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摘要"
+          }
+        }
+      }
+    },
+    "Swipe to **Complications**, tap a spot": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻扫至**复杂功能**，轻点一个位置"
+          }
+        }
+      }
+    },
+    "Switch languages within one recording? %@ hears them mixed.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在同一条录音中切换语言？%@ 可以识别混合语言。"
+          }
+        }
+      }
+    },
+    "Talked through the route for Saturday and who brings the food.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讨论了周六的路线和谁来带吃的。"
+          }
+        }
+      }
+    },
+    "Tap **Action**, then **jotto**": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点**操作**，再轻点 **jotto**"
+          }
+        }
+      }
+    },
+    "Tap [ ] to end the section": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点 [ ] 结束片段"
+          }
+        }
+      }
+    },
+    "Tap jotto": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点 jotto"
+          }
+        }
+      }
+    },
+    "Tap the dot to record, and hold it to stop. The first time, your watch asks for its microphone and to send you notices: allow both.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点圆点开始录音，按住圆点停止。首次使用时，手表会请求使用麦克风和发送通知，请都选择“允许”。"
+          }
+        }
+      }
+    },
+    "Tap the dot when it matters": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重要时刻，轻点圆点录音"
+          }
+        }
+      }
+    },
+    "Tap the star while you record. jotto keeps the moments around it.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音时轻点星标，jotto 会保留轻点前后的片段。"
+          }
+        }
+      }
+    },
+    "Tap to keep recording.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点继续录音。"
+          }
+        }
+      }
+    },
+    "Tap to record": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点录音"
+          }
+        }
+      }
+    },
+    "Tap to record. Shows the recording while it runs.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点开始录音。录音时显示录音状态。"
+          }
+        }
+      }
+    },
+    "Tells speakers apart. You pay the service.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可区分说话人。费用直接付给服务商。"
+          }
+        }
+      }
+    },
+    "Template": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模板"
+          }
+        }
+      }
+    },
+    "Templates": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模板"
+          }
+        }
+      }
+    },
+    "Text": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文本"
+          }
+        }
+      }
+    },
+    "Text as you record": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "边录边转写"
+          }
+        }
+      }
+    },
+    "Text while you record": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "边录边转写"
+          }
+        }
+      }
+    },
+    "Thanks for making time.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "谢谢你抽时间来。"
+          }
+        }
+      }
+    },
+    "That model made ready for Core ML, published by aufklarer on Hugging Face. Apache License 2.0.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由 aufklarer 适配 Core ML 并发布在 Hugging Face 上的模型版本。采用 Apache 许可证 2.0。"
+          }
+        }
+      }
+    },
+    "That recording is still being transcribed. Its transcript is usually ready about a minute after it ends.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这段录音仍在转写中。转写文本通常会在录音结束约一分钟后准备好。"
+          }
+        }
+      }
+    },
+    "That recording isn't in jotto any more.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这条录音已不在 jotto 中。"
+          }
+        }
+      }
+    },
+    "The %@ original stays as it is": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时长为 %@ 的原录音将保持不变"
+          }
+        }
+      }
+    },
+    "The API key was turned down. Check it in Settings → Processing.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务拒绝了此 API 密钥。请在“设置”→“处理”中检查。"
+          }
+        }
+      }
+    },
+    "The download stopped before it finished. Keep jotto open while it downloads.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载未完成就中断了。下载期间请保持 jotto 打开。"
+          }
+        }
+      }
+    },
+    "The download stopped. %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载已停止。%@"
+          }
+        }
+      }
+    },
+    "The languages people speak in your recordings. With more than one, jotto listens to the start of each recording and picks.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择录音中使用的语言。选择多种语言时，jotto 会根据每条录音的开头自动判断语言。"
+          }
+        }
+      }
+    },
+    "The microphone didn't start.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麦克风未能启动。"
+          }
+        }
+      }
+    },
+    "The newest finished recording's transcript, laid out by a send template. For an automation, Get Finished Transcripts is surer: it sends each recording once.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "获取最近一段已处理完成的录音的转写文本，并按发送模板排版。设置自动化时，建议使用“获取已完成的转写文本”，这样每段录音只会发送一次。"
+          }
+        }
+      }
+    },
+    "The service address doesn't look right. Check it in Settings → Processing.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务地址似乎有误。请在“设置”→“处理”中检查。"
+          }
+        }
+      }
+    },
+    "The service answered %lld.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务返回了状态码 %lld。"
+          }
+        }
+      }
+    },
+    "The service's answer couldn't be read.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取服务返回的内容。"
+          }
+        }
+      }
+    },
+    "The shortcut starts from it": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用这条通知触发快捷指令"
+          }
+        }
+      }
+    },
+    "The speech model gave something unexpected (%@).": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语音模型的输出异常（%@）。"
+          }
+        }
+      }
+    },
+    "The speech model you can download in Processing, by the Qwen team at Alibaba Cloud. Apache License 2.0.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可在“处理”中下载的语音模型，由阿里云通义千问团队开发。采用 Apache 许可证 2.0。"
+          }
+        }
+      }
+    },
+    "The speech model's word list is damaged.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语音模型的词表已损坏。"
+          }
+        }
+      }
+    },
+    "The text is on its way": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在生成转写文本"
+          }
+        }
+      }
+    },
+    "Then marks a moment": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再操作一次即可标记"
+          }
+        }
+      }
+    },
+    "There are no finished recordings yet.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有处理完成的录音。"
+          }
+        }
+      }
+    },
+    "This audio can't be cut.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这段音频无法裁剪。"
+          }
+        }
+      }
+    },
+    "This iPhone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 iPhone"
+          }
+        }
+      }
+    },
+    "This part is too long for Qwen3-ASR Flash.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这段录音过长，Qwen3-ASR Flash 无法处理。"
+          }
+        }
+      }
+    },
+    "This recording": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这段录音"
+          }
+        }
+      }
+    },
+    "This service doesn't operate in China mainland. Here, jotto works with services that do, like Bailian, SiliconFlow or DeepSeek.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此服务未在中国大陆提供。jotto 在这里支持百炼、硅基流动和 DeepSeek 等可用服务。"
+          }
+        }
+      }
+    },
+    "Thu 31 Oct · 08:30 · 46 min": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 月 31 日周四 · 08:30 · 46 分钟"
+          }
+        }
+      }
+    },
+    "Tidied into sentences, fillers taken out": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分句整理，去掉语气词"
+          }
+        }
+      }
+    },
+    "Tidies and titles": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整理并拟标题"
+          }
+        }
+      }
+    },
+    "Tidying and titles": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整理并拟标题"
+          }
+        }
+      }
+    },
+    "Tidying takes out fillers and gives each recording a title.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整理时会去掉语气词，并为每条录音拟定标题。"
+          }
+        }
+      }
+    },
+    "Title": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标题"
+          }
+        }
+      }
+    },
+    "Title by jotto · tap to rename": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由 jotto 命名 · 轻点以重命名"
+          }
+        }
+      }
+    },
+    "To-dos for my agent": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "给智能体的待办事项"
+          }
+        }
+      }
+    },
+    "Today": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天"
+          }
+        }
+      }
+    },
+    "Too much speech for the model in one go.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语音内容过多，模型无法一次处理完。"
+          }
+        }
+      }
+    },
+    "Touch and hold the face, tap **Edit**": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住表盘，轻点**编辑**"
+          }
+        }
+      }
+    },
+    "Transcribe again": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新转写"
+          }
+        }
+      }
+    },
+    "Transcribes": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "转写"
+          }
+        }
+      }
+    },
+    "Transcribing": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在转写"
+          }
+        }
+      }
+    },
+    "Transcribing · %lld of %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在转写 · 已完成 %lld 段，共 %@"
+          }
+        }
+      }
+    },
+    "Transcribing · %lld of %lld parts": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在转写 · %lld/%lld 段"
+          }
+        }
+      }
+    },
+    "Transcript": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "转写文本"
+          }
+        }
+      }
+    },
+    "Transcript.txt": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "转写文本.txt"
+          }
+        }
+      }
+    },
+    "Transcripts": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "转写文本"
+          }
+        }
+      }
+    },
+    "Transcripts of recordings that are completely done (every part heard, formatted and titled) and haven't been sent to this destination yet, oldest first, laid out by a send template. Use it in an automation for when jotto sends a notification: each recording goes out once, and any that a missed run left behind go with the next. Give each automation its own destination, like Email or Obsidian.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按时间从早到晚获取尚未发送到此目的地的转写文本，并按发送模板排版。仅包含所有片段均已转写、整理并生成标题的录音。可设置自动化，在 jotto 发出通知时运行。每段录音只发送一次，漏发的会在下次运行时补发。请为每个自动化指定独立的目的地，例如“电子邮件”或“Obsidian”。"
+          }
+        }
+      }
+    },
+    "Trim": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剪辑"
+          }
+        }
+      }
+    },
+    "Trim %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剪辑“%@”"
+          }
+        }
+      }
+    },
+    "Trim This Recording": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剪辑此录音"
+          }
+        }
+      }
+    },
+    "Trimmed from the %@ recording": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "裁剪自 %@ 的录音"
+          }
+        }
+      }
+    },
+    "Try again": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试"
+          }
+        }
+      }
+    },
+    "Turn each highlight into a short note. Keep the exact quote under it.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请将每处重点整理成一条简短笔记，并在笔记下方逐字引用对应的原文。"
+          }
+        }
+      }
+    },
+    "Turn on": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启"
+          }
+        }
+      }
+    },
+    "Turn on Location": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启定位"
+          }
+        }
+      }
+    },
+    "Two steps": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两个步骤"
+          }
+        }
+      }
+    },
+    "Um, thanks for, like, making time.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "嗯，谢谢你，那个，抽时间来。"
+          }
+        }
+      }
+    },
+    "Until a key works, recordings stay on this iPhone.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密钥生效前，录音会留在这台 iPhone 上。"
+          }
+        }
+      }
+    },
+    "Up to three. Remove one first.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最多选择三种语言。请先移除一种。"
+          }
+        }
+      }
+    },
+    "Upcoming": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即将到来"
+          }
+        }
+      }
+    },
+    "Use it": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用此模型"
+          }
+        }
+      }
+    },
+    "Victoria Park": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "维多利亚公园"
+          }
+        }
+      }
+    },
+    "Waiting for the network. Keep jotto open.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等待网络连接。请保持 jotto 打开。"
+          }
+        }
+      }
+    },
+    "Walk to the park": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "散步去公园"
+          }
+        }
+      }
+    },
+    "Watch": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手表"
+          }
+        }
+      }
+    },
+    "Watch app · Available Apps": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch App · 可用 App"
+          }
+        }
+      }
+    },
+    "Watch face": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表盘"
+          }
+        }
+      }
+    },
+    "WatchConnectivity unsupported": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不支持与 Apple Watch 通信"
+          }
+        }
+      }
+    },
+    "What it does": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "功能说明"
+          }
+        }
+      }
+    },
+    "What you’ll build": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动化流程"
+          }
+        }
+      }
+    },
+    "What's cut is deleted for good": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剪掉的部分将被永久删除"
+          }
+        }
+      }
+    },
+    "When a transcript is ready, a shortcut sends it on. Nothing to tap.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "转写文本准备好后，快捷指令会自动发送，无需手动操作。"
+          }
+        }
+      }
+    },
+    "Where each one was said": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录每段话的地点"
+          }
+        }
+      }
+    },
+    "Where each one was said, over its text": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在每段转写文本上方显示录音地点"
+          }
+        }
+      }
+    },
+    "Where each recording was made, and text while you record.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录每段录音的地点，边录边转写。"
+          }
+        }
+      }
+    },
+    "While Using": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 App 期间"
+          }
+        }
+      }
+    },
+    "While you record": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音时"
+          }
+        }
+      }
+    },
+    "While your watch records, jotto keeps running on this iPhone, so each part turns into text as it arrives and the recording is ready moments after you stop.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手表录音时，jotto 会在此 iPhone 上持续运行，收到一段就转写一段。停止录音后，稍等片刻即可查看转写文本。"
+          }
+        }
+      }
+    },
+    "Who said what": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "区分说话人"
+          }
+        }
+      }
+    },
+    "Why Always": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为什么要选“始终”"
+          }
+        }
+      }
+    },
+    "With the Shortcuts app": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过“快捷指令”App"
+          }
+        }
+      }
+    },
+    "With your own key you'd also get": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用自己的密钥还可以"
+          }
+        }
+      }
+    },
+    "Without Apple Intelligence, recordings keep the words as said, without a title.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有 Apple 智能时，转写文本会保留原话，也不会生成标题。"
+          }
+        }
+      }
+    },
+    "Words, names, anything someone said": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索词语、人名或说过的任何话"
+          }
+        }
+      }
+    },
+    "Works": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可用"
+          }
+        }
+      }
+    },
+    "Works from anywhere, even when jotto isn’t open. On your watch:": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即使没打开 jotto，也能随时使用。请在手表上按以下步骤设置："
+          }
+        }
+      }
+    },
+    "Works while jotto is on screen: tap finger and thumb together twice.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏幕上显示 jotto 时，用食指和拇指互点两下。"
+          }
+        }
+      }
+    },
+    "Works while jotto is on screen: tap finger and thumb together twice. Handy right after the button opens it.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏幕上显示 jotto 时，用食指和拇指互点两下。用按钮打开 jotto 后就能用这个手势。"
+          }
+        }
+      }
+    },
+    "Writing a title": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在生成标题"
+          }
+        }
+      }
+    },
+    "Writing a title and summary": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在生成标题和摘要"
+          }
+        }
+      }
+    },
+    "You": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你"
+          }
+        }
+      }
+    },
+    "You talk.\njotto writes it down.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你来说，\njotto 来记。"
+          }
+        }
+      }
+    },
+    "You tap": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点时刻"
+          }
+        }
+      }
+    },
+    "Your Apple Watch Ultra has two ways in. Use either one: they do the same thing.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的 Apple Watch Ultra 有两种启动方式，任选一种，效果相同。"
+          }
+        }
+      }
+    },
+    "Your Apple Watch Ultra starts jotto with its Action Button.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按下 Apple Watch Ultra 的操作按钮即可启动 jotto。"
+          }
+        }
+      }
+    },
+    "Your Apple Watch keeps its buttons for watchOS, so jotto starts from your watch face.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手表按钮由 watchOS 控制，你可以从表盘启动 jotto。"
+          }
+        }
+      }
+    },
+    "Your Apple Watch keeps its buttons for watchOS, so jotto starts with a double tap.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手表按钮由 watchOS 控制，你可以用轻点两下手势启动 jotto。"
+          }
+        }
+      }
+    },
+    "Your last recording": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次的录音"
+          }
+        }
+      }
+    },
+    "Your location": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的位置"
+          }
+        }
+      }
+    },
+    "Your month": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本月概览"
+          }
+        }
+      }
+    },
+    "Your own key": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用自己的密钥"
+          }
+        }
+      }
+    },
+    "Your watch starts recordings while this iPhone is locked, and only Always lets jotto begin then. iOS asks twice: While Using first, then Always. With While Using, jotto stays running from the last time you open it, and iOS shows the location arrow.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手表可能在此 iPhone 锁定时开始录音。只有选择“始终”，jotto 才能在锁屏时启动。iOS 会询问两次，先是“使用 App 期间”，然后是“始终”。如果选择“使用 App 期间”，打开 jotto 后它会持续运行，iOS 也会显示定位箭头。"
+          }
+        }
+      }
+    },
+    "Your watch starts recordings while this iPhone is locked, and only Always lets jotto begin then. jotto uses location only while a recording goes on and until it's transcribed, at low accuracy. iOS asks twice: While Using first, then Always.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手表可能在此 iPhone 锁定时开始录音。只有选择“始终”，jotto 才能在锁屏时启动。jotto 仅从开始录音到转写完成期间使用低精度定位。iOS 会询问两次，先是“使用 App 期间”，然后是“始终”。"
+          }
+        }
+      }
+    },
+    "Your watch's recordings are written down before you open jotto.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 jotto 前，手表录音就已转写成文字。"
+          }
+        }
+      }
+    },
+    "[ ] %@ – %@ · Section": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[ ] %@ – %@ · 片段"
+          }
+        }
+      }
+    },
+    "about %lld h left": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "约剩 %lld 小时"
+          }
+        }
+      }
+    },
+    "about %lld min left": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "约剩 %lld 分钟"
+          }
+        }
+      }
+    },
+    "as one m4a file": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合为一个 m4a 文件"
+          }
+        }
+      }
+    },
+    "audio format": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频格式"
+          }
+        }
+      }
+    },
+    "automation": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动化"
+          }
+        }
+      }
+    },
+    "begin": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始"
+          }
+        }
+      }
+    },
+    "bookmark": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "书签"
+          }
+        }
+      }
+    },
+    "connecting…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接中…"
+          }
+        }
+      }
+    },
+    "daily": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每天"
+          }
+        }
+      }
+    },
+    "decoder part 1": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解码器第 1 部分"
+          }
+        }
+      }
+    },
+    "decoder part 2": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解码器第 2 部分"
+          }
+        }
+      }
+    },
+    "embedding": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "嵌入向量"
+          }
+        }
+      }
+    },
+    "encoder": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编码器"
+          }
+        }
+      }
+    },
+    "encoder width": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编码器宽度"
+          }
+        }
+      }
+    },
+    "end": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结束"
+          }
+        }
+      }
+    },
+    "export": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出"
+          }
+        }
+      }
+    },
+    "finish": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        }
+      }
+    },
+    "h": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小时"
+          }
+        }
+      }
+    },
+    "highlight": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重点"
+          }
+        }
+      }
+    },
+    "https://api.deepseek.com/v1": {
+      "shouldTranslate": false
+    },
+    "https://api.openai.com/v1": {
+      "shouldTranslate": false
+    },
+    "iOS will ask": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 会询问你"
+          }
+        }
+      }
+    },
+    "jotto": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jotto"
+          }
+        }
+      }
+    },
+    "jotto %@ · built by neethan": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jotto %@ · 作者 neethan"
+          }
+        }
+      }
+    },
+    "jotto couldn't make out any words. If people spoke another language, change it in Settings → Language.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jotto 没能识别出任何话语。如果说的是其他语言，请在“设置”→“语言”中更改。"
+          }
+        }
+      }
+    },
+    "jotto is free software under the GNU General Public License, version 3. It builds on the work below.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jotto 是依据 GNU 通用公共许可证第 3 版发布的自由软件。以下项目为 jotto 提供了支持。"
+          }
+        }
+      }
+    },
+    "jotto is on your Apple Watch": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch 已安装 jotto"
+          }
+        }
+      }
+    },
+    "jotto is recording": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jotto 正在录音"
+          }
+        }
+      }
+    },
+    "jotto names it once there is enough to go on": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内容足够后，jotto 会自动命名"
+          }
+        }
+      }
+    },
+    "jotto needs the microphone to record. Turn it on in Settings → jotto.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jotto 需要使用麦克风才能录音。请在“设置”→“jotto”中开启麦克风权限。"
+          }
+        }
+      }
+    },
+    "jotto records on Apple Watch. Pair one and jotto is there to install from the Watch app. Until then, record on this iPhone with the dot at the bottom of Days.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jotto 支持在 Apple Watch 上录音。配对后，即可通过 Watch App 安装 jotto。配对前，轻点“日历”底部的圆点，就能用这台 iPhone 录音。"
+          }
+        }
+      }
+    },
+    "jotto records on your Apple Watch. Install it there first: in the Watch app on this iPhone, find jotto under Available Apps and tap Install.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jotto 在 Apple Watch 上录音。请先在这台 iPhone 上打开 Watch App，在“可用 App”中找到 jotto，轻点“安装”。"
+          }
+        }
+      }
+    },
+    "jotto stays running so it's ready when your watch records, and iOS shows the location arrow. Choose Always to use location only while you record.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为了在手表开始录音时及时响应，jotto 会持续运行，iOS 也会显示定位箭头。选择“始终”即可让 jotto 仅在录音时使用定位。"
+          }
+        }
+      }
+    },
+    "jotto suggests": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jotto 建议"
+          }
+        }
+      }
+    },
+    "jotto · %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jotto · %@"
+          }
+        }
+      }
+    },
+    "jotto's code for running the model is adapted from it. Copyright 2025 Ivan Digital. Apache License 2.0.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jotto 运行该模型的代码改编自此项目。版权所有 © 2025 Ivan Digital。采用 Apache 许可证 2.0。"
+          }
+        }
+      }
+    },
+    "keep jotto open": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请保持 jotto 打开"
+          }
+        }
+      }
+    },
+    "last": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一个"
+          }
+        }
+      }
+    },
+    "microphone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麦克风"
+          }
+        }
+      }
+    },
+    "min": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分钟"
+          }
+        }
+      }
+    },
+    "new": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建"
+          }
+        }
+      }
+    },
+    "newest": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最新"
+          }
+        }
+      }
+    },
+    "no paired watch": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未配对手表"
+          }
+        }
+      }
+    },
+    "notes": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "笔记"
+          }
+        }
+      }
+    },
+    "nothing yet": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无录音"
+          }
+        }
+      }
+    },
+    "now": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "现在"
+          }
+        }
+      }
+    },
+    "ready": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已就绪"
+          }
+        }
+      }
+    },
+    "record": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音"
+          }
+        }
+      }
+    },
+    "recording.inProgress": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在录音"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording"
+          }
+        }
+      },
+      "extractionState": "extracted_with_value"
+    },
+    "save": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存"
+          }
+        }
+      }
+    },
+    "send": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送"
+          }
+        }
+      }
+    },
+    "show": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示"
+          }
+        }
+      }
+    },
+    "star": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星标"
+          }
+        }
+      }
+    },
+    "started over · keep jotto open": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已重新开始下载 · 请保持 jotto 打开"
+          }
+        }
+      }
+    },
+    "sync": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步"
+          }
+        }
+      }
+    },
+    "text": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文本"
+          }
+        }
+      }
+    },
+    "the service at that address": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该地址对应的服务"
+          }
+        }
+      }
+    },
+    "today": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天"
+          }
+        }
+      }
+    },
+    "under a minute left": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剩余不到 1 分钟"
+          }
+        }
+      }
+    },
+    "used %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已使用 %@"
+          }
+        }
+      }
+    },
+    "view": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看"
+          }
+        }
+      }
+    },
+    "watch app installed": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已安装手表 App"
+          }
+        }
+      }
+    },
+    "watch app not installed": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未安装手表 App"
+          }
+        }
+      }
+    },
+    "·": {
+      "shouldTranslate": false
+    },
+    "· %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "· %@"
+          }
+        }
+      }
+    },
+    "· 0:09": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "· 0:09"
+          }
+        }
+      }
+    },
+    "“%@” and its audio are removed from this iPhone. This can't be undone.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将从这台 iPhone 上删除“%@”及其音频。此操作无法撤销。"
+          }
+        }
+      }
+    },
+    "“jotto” Would Like to Send You Notifications": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“jotto”想给你发送通知"
+          }
+        }
+      }
+    },
+    "← %lld s": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "← %lld 秒"
+          }
+        }
+      }
+    },
+    "−%lld filler": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−%lld 个语气词"
+          }
+        }
+      }
+    },
+    "−%lld fillers": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−%lld 个语气词"
+          }
+        }
+      }
+    },
+    "▍": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "▍"
+          }
+        }
+      }
+    },
+    "● Recording %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "● 正在录音 %@"
+          }
+        }
+      }
+    },
+    "★ %@ · Moment": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "★ %@ · 时刻"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

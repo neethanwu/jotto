@@ -44,8 +44,8 @@ final class PhoneRecorder {
         case noMicrophone, couldNotStart(String)
         var errorDescription: String? {
             switch self {
-            case .noMicrophone: "jotto needs the microphone to record. Turn it on in Settings → jotto."
-            case let .couldNotStart(reason): "Couldn't start recording. \(reason)"
+            case .noMicrophone: String(localized: "jotto needs the microphone to record. Turn it on in Settings → jotto.")
+            case let .couldNotStart(reason): String(localized: "Couldn't start recording. \(reason)")
             }
         }
     }
@@ -74,7 +74,7 @@ final class PhoneRecorder {
         guard startEngine() else {
             writer = nil
             try? AVAudioSession.sharedInstance().setActive(false)
-            throw StartError.couldNotStart("The microphone didn't start.")
+            throw StartError.couldNotStart(String(localized: "The microphone didn't start."))
         }
         self.sessionID = id
         self.startedAt = startedAt

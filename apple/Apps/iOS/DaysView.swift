@@ -48,7 +48,7 @@ struct DaysView: View {
                                         .buttonStyle(BarPillStyle())
                                         .transition(.opacity.combined(with: .scale(scale: 0.9)))
                                 }
-                                CircleIconButton(glyph: .search, label: "Search") { startSearching() }
+                                CircleIconButton(glyph: .search, label: String(localized: "Search")) { startSearching() }
                             }
                         }
                         .animation(.easeOut(duration: 0.2), value: showsToday)
@@ -222,17 +222,17 @@ struct DaysView: View {
     }
 
     private var searchSummary: String {
-        if trimmed.count < 2 { return "Words, names, anything someone said" }
+        if trimmed.count < 2 { return String(localized: "Words, names, anything someone said") }
         if let searchError { return searchError }
-        guard let results else { return "Searching" }
+        guard let results else { return String(localized: "Searching") }
         let shown = visibleSessions(results)
         let matches = shown.reduce(0) { $0 + max(1, $1.hits.count) }
-        if matches == 0 { return "No matches" }
-        let noun = matches == 1 ? "match" : "matches"
+        if matches == 0 { return String(localized: "No matches") }
+        let hits = Format.plural(matches, .match)
         if let searchDay {
-            return "\(matches) \(noun) on \(searchDay.formatted(.dateTime.weekday(.wide)))"
+            return String(localized: "\(hits) on \(searchDay.formatted(.dateTime.weekday(.wide)))")
         }
-        return "\(matches) \(noun) in \(Format.plural(shown.count, "recording"))"
+        return String(localized: "\(hits) in \(Format.plural(shown.count, .recording))")
     }
 
     private var matchedDays: Set<Date> {
@@ -439,7 +439,7 @@ struct DaysView: View {
             if entries.contains(where: { $0.state != .live }) {
                 // Everything from this day in one go: the template's
                 // instruction once, then each recording in order.
-                CircleIconButton(glyph: .send, label: "Send the day") { Task { await shareDay() } }
+                CircleIconButton(glyph: .send, label: String(localized: "Send the day")) { Task { await shareDay() } }
                     .padding(.leading, 12)
                     .padding(.trailing, 20)
                     .padding(.top, 20)
@@ -500,9 +500,9 @@ struct DaysView: View {
     private var meta: String {
         var parts = [Format.dayMonth(day)]
         if entries.isEmpty, Calendar.current.isDateInToday(day) {
-            parts.append("nothing yet")
+            parts.append(String(localized: "nothing yet"))
         } else if !entries.isEmpty {
-            parts.append(Format.plural(entries.count, "recording"))
+            parts.append(Format.plural(entries.count, .recording))
             let total = entries.compactMap(\.length).reduce(0, +)
             if total > 0 { parts.append(Format.length(total)) }
         }
@@ -521,11 +521,11 @@ struct DaysView: View {
         }
         if entries.isEmpty {
             if Calendar.current.isDateInToday(day) {
-                EmptyDay(title: "Tap the dot when it matters", detail: "Recordings from your watch land here, cleaned up, a minute after each part.")
+                EmptyDay(title: String(localized: "Tap the dot when it matters"), detail: String(localized: "Recordings from your watch land here, cleaned up, a minute after each part."))
             } else if day > .now {
-                EmptyDay(title: "Not yet", detail: nil)
+                EmptyDay(title: String(localized: "Not yet"), detail: nil)
             } else {
-                EmptyDay(title: "No recordings", detail: library.loadError)
+                EmptyDay(title: String(localized: "No recordings"), detail: library.loadError)
             }
         } else {
             Timeline(entries: entries, swiped: $swiped, actions: .init(
@@ -688,7 +688,7 @@ struct WeekStrip: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(day.label)
-        .accessibilityValue(hasRecordings ? "Has recordings" : future ? "Upcoming" : "")
+        .accessibilityValue(hasRecordings ? String(localized: "Has recordings") : future ? String(localized: "Upcoming") : "")
         .accessibilityAddTraits(future ? [] : selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction { if !future { selection = day.date } }
     }
@@ -792,8 +792,8 @@ struct SwipeRow<Content: View>: View {
                 // Only there while the row is moved, so hidden ones can't be hit.
                 if enabled, offset < 0 {
                     HStack(spacing: 12) {
-                        action("Send", glyph: .sendFilled, fill: .jText, ink: .jBg, run: send)
-                        action("Delete", glyph: .trash, fill: .jDestructive, ink: .white, run: delete)
+                        action(String(localized: "Send"), glyph: .sendFilled, fill: .jText, ink: .jBg, run: send)
+                        action(String(localized: "Delete"), glyph: .trash, fill: .jDestructive, ink: .white, run: delete)
                     }
                     // Centred on the row's text: the row ends in 28 of space.
                     .padding(.bottom, 28)
@@ -973,7 +973,7 @@ struct TimelineRow: View {
                 .font(.metaSmall)
                 .foregroundStyle(Color.jText3)
         case let .onWatch(parts):
-            Text("On your watch · \(Format.plural(parts, "part")) to send")
+            Text("On your watch · \(Format.plural(parts, .part)) to send")
                 .font(.metaSmall)
                 .foregroundStyle(Color.jText3)
         case let .formatting(done, total):
@@ -1012,7 +1012,7 @@ struct TimelineRow: View {
                         .lineSpacing(3)
                 }
                 if entry.missing > 0 {
-                    Text("\(Format.plural(entry.missing, "part")) never arrived")
+                    Text("\(Format.plural(entry.missing, .part)) never arrived")
                         .font(.metaSmall)
                         .foregroundStyle(Color.jText3)
                 }
@@ -1058,7 +1058,7 @@ struct TimelineRow: View {
     private var liveCard: some View {
         TimelineView(.periodic(from: .now, by: 0.5)) { context in
             let blink = Int(context.date.timeIntervalSinceReferenceDate * 2) % 2 == 0
-            (Text(entry.lastLine ?? "Listening") .foregroundStyle(entry.lastLine == nil ? Color.jText3 : Color.jText)
+            (Text(entry.lastLine ?? String(localized: "Listening")) .foregroundStyle(entry.lastLine == nil ? Color.jText3 : Color.jText)
                 + Text(" ▍").foregroundStyle(Color.jLive.opacity(blink ? 1 : 0)))
                 .font(.summary)
                 .lineSpacing(3)
@@ -1071,22 +1071,22 @@ struct TimelineRow: View {
 
     private func processingText(done: Int, total: Int?, polishing: Bool) -> String {
         if !polishing, let waiting = Pipeline.shared.waiting { return waiting }
-        guard let total, total > 0 else { return "Transcribing" }
-        return polishing ? "Cleaning up" : "Transcribing · \(min(done, total)) of \(total) parts"
+        guard let total, total > 0 else { return String(localized: "Transcribing") }
+        return polishing ? String(localized: "Cleaning up") : String(localized: "Transcribing · \(min(done, total)) of \(total) parts")
     }
 
     private var accessibilityText: String {
         var parts = [entry.title, Format.time(entry.startedAt)]
         if let length = entry.length { parts.append(Format.length(length)) }
         if let place = entry.place, entry.state != .live { parts.append(place) }
-        if let from = entry.trimmedFrom { parts.append("Trimmed from the \(Format.time(from)) recording") }
+        if let from = entry.trimmedFrom { parts.append(String(localized: "Trimmed from the \(Format.time(from)) recording")) }
         switch entry.state {
-        case .live: parts.append("Recording")
-        case .processing: parts.append("Processing")
-        case .formatting: parts.append("Formatting")
-        case .naming: parts.append("Writing a title")
-        case .onWatch: parts.append("On your watch")
-        case .done: parts.append("Done")
+        case .live: parts.append(String(localized: "recording.inProgress", defaultValue: "Recording"))
+        case .processing: parts.append(String(localized: "Processing"))
+        case .formatting: parts.append(String(localized: "Formatting"))
+        case .naming: parts.append(String(localized: "Writing a title"))
+        case .onWatch: parts.append(String(localized: "On your watch"))
+        case .done: parts.append(String(localized: "Done"))
         }
         return parts.joined(separator: ", ")
     }
@@ -1227,6 +1227,6 @@ struct EmptyDay<Actions: View>: View {
 /// What deleting takes with it, said once for Days and the transcript.
 enum DeleteCopy {
     static func message(_ title: String) -> String {
-        "\u{201C}\(title)\u{201D} and its audio are removed from this iPhone. This can't be undone."
+        String(localized: "“\(title)” and its audio are removed from this iPhone. This can't be undone.")
     }
 }

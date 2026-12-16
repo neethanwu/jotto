@@ -75,14 +75,14 @@ enum Places {
     /// "Lumen Café → Willow Park", or the one place.
     static func label(_ marks: [PlaceMark]?) -> String? {
         guard let route = route(marks) else { return nil }
-        return route.end.map { "\(route.start) → \($0)" } ?? route.start
+        return route.end.map { String(localized: "\(route.start) → \($0)") } ?? route.start
     }
 
     /// The first place in full, for the line under a transcript's date.
     static func fullName(_ mark: PlaceMark) -> String? {
         guard let name = mark.name else { return nil }
         guard let city = mark.city, !city.isEmpty, city != name else { return name }
-        return "\(name), \(city)"
+        return String(localized: "\(name), \(city)")
     }
 
     /// Opens a place in Maps, pinned and named.

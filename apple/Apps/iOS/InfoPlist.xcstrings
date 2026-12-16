@@ -1,0 +1,54 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSLocationAlwaysAndWhenInUseUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jotto uses your location only while a recording goes on and until it's transcribed, so a recording your watch starts with this iPhone locked gets its place and turns into text as you go. Places stay on this iPhone."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jotto 仅在录音开始后至转写完成前使用你的位置。这样，即使 iPhone 已锁定，从手表开始录音时也能记录地点并实时转写。地点信息仅保存在这台 iPhone 上。"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jotto notes where each recording was made, and stays running so your watch's recordings turn into text as you go. Places stay on this iPhone."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jotto 会记录录音地点，并在后台保持运行，以便随时转写手表上的录音。地点信息仅保存在这台 iPhone 上。"
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jotto records through the microphone when you start a recording on your iPhone."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iPhone 上开始录音时，jotto 会使用麦克风录制声音。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

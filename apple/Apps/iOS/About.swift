@@ -21,11 +21,11 @@ struct AcknowledgementsView: View {
 
     private static let credits = [
         Credit(name: "Qwen3-ASR",
-               detail: "The speech model you can download in Processing, by the Qwen team at Alibaba Cloud. Apache License 2.0."),
+               detail: String(localized: "The speech model you can download in Processing, by the Qwen team at Alibaba Cloud. Apache License 2.0.")),
         Credit(name: "Qwen3-ASR Core ML",
-               detail: "That model made ready for Core ML, published by aufklarer on Hugging Face. Apache License 2.0."),
+               detail: String(localized: "That model made ready for Core ML, published by aufklarer on Hugging Face. Apache License 2.0.")),
         Credit(name: "speech-swift",
-               detail: "jotto's code for running the model is adapted from it. Copyright 2025 Ivan Digital. Apache License 2.0."),
+               detail: String(localized: "jotto's code for running the model is adapted from it. Copyright 2025 Ivan Digital. Apache License 2.0.")),
     ]
 
     /// The licence as paragraphs: its fixed-width line breaks and indents
@@ -43,8 +43,8 @@ struct AcknowledgementsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 PageHeader(
-                    title: "Acknowledgements",
-                    detail: "jotto is free software under the GNU General Public License, version 3. It builds on the work below."
+                    title: String(localized: "Acknowledgements"),
+                    detail: String(localized: "jotto is free software under the GNU General Public License, version 3. It builds on the work below.")
                 ) { dismiss() }
 
                 SettingsGroup {

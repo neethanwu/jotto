@@ -52,13 +52,13 @@ final class RecordingPlayer {
             FileManager.default.fileExists(atPath: AudioFiles.url(session: detail.id, index: $0.index).path)
         }
         guard !segments.isEmpty || !local.isEmpty else {
-            availability = .unavailable(detail.segments.isEmpty ? "No audio yet" : "Audio no longer kept")
+            availability = .unavailable(detail.segments.isEmpty ? String(localized: "No audio yet") : String(localized: "Audio no longer kept"))
             return
         }
 
         let composition = AVMutableComposition()
         guard let track = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) else {
-            availability = .unavailable("Can't play this recording")
+            availability = .unavailable(String(localized: "Can't play this recording"))
             return
         }
         var files: [(url: URL, offset: Double)] = []
@@ -73,7 +73,7 @@ final class RecordingPlayer {
             files.append((url, info.offset))
         }
         guard !files.isEmpty else {
-            availability = .unavailable("Audio no longer kept")
+            availability = .unavailable(String(localized: "Audio no longer kept"))
             return
         }
 

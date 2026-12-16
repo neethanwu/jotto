@@ -12,9 +12,9 @@ struct SendTemplate: Codable, Identifiable, Hashable {
 
         var label: String {
             switch self {
-            case .clean: "Formatted"
-            case .original: "Original"
-            case .highlights: "Highlights"
+            case .clean: String(localized: "Formatted")
+            case .original: String(localized: "Original")
+            case .highlights: String(localized: "Highlights")
             }
         }
     }
@@ -22,8 +22,8 @@ struct SendTemplate: Codable, Identifiable, Hashable {
     enum Format: String, Codable, CaseIterable {
         case markdown, text
 
-        var label: String { self == .markdown ? "Markdown" : "Plain text" }
-        var short: String { self == .markdown ? ".md" : "text" }
+        var label: String { self == .markdown ? String(localized: "Markdown") : String(localized: "Plain text") }
+        var short: String { self == .markdown ? ".md" : String(localized: "text") }
     }
 
     var id = UUID()
@@ -34,6 +34,53 @@ struct SendTemplate: Codable, Identifiable, Hashable {
     /// Where it was said goes with it (the Send panel's Add the place,
     /// kept per template). Nil, as in templates saved before places, is on.
     var addsPlace: Bool?
+
+    var usesDefaultName: Bool?
+    var usesDefaultInstruction: Bool?
+
+    static let todos: LocalizedStringResource = "List every to-do in this conversation, with who owns it and when it is due. Reply as a checklist."
+    static let notes: LocalizedStringResource = "Turn each highlight into a short note. Keep the exact quote under it."
+
+    private var defaultInstruction: LocalizedStringResource? {
+        func isDefault(for title: String) -> Bool {
+            usesDefaultInstruction ?? (usesDefaultName == true && name == title)
+        }
+        switch instruction {
+        case Self.todos.key where isDefault(for: "To-dos for my agent"): return Self.todos
+        case Self.notes.key where isDefault(for: "Highlights as notes"): return Self.notes
+        default: return nil
+        }
+    }
+
+    var displayInstruction: String {
+        guard let preset = defaultInstruction else { return instruction }
+        return String(localized: preset)
+    }
+
+    mutating func preserveDefaults(from original: SendTemplate) {
+        if instruction == original.displayInstruction, original.defaultInstruction != nil {
+            instruction = original.instruction
+            usesDefaultInstruction = true
+        } else {
+            usesDefaultInstruction = false
+        }
+        if name == original.displayName {
+            name = original.name
+        } else {
+            usesDefaultName = nil
+        }
+    }
+
+    var displayName: String {
+        guard usesDefaultName == true else { return name }
+        switch name {
+        case "Just the transcript": return String(localized: "Just the transcript")
+        case "Original, word for word": return String(localized: "Original, word for word")
+        case "To-dos for my agent": return String(localized: "To-dos for my agent")
+        case "Highlights as notes": return String(localized: "Highlights as notes")
+        default: return name
+        }
+    }
 
     var placeOn: Bool { addsPlace ?? true }
     var summary: String { "\(content.label) · \(format.short)" }
@@ -70,17 +117,17 @@ final class SendTemplates {
     }
 
     static let builtIn: [SendTemplate] = [
-        SendTemplate(name: "Just the transcript", instruction: "", content: .clean, format: .markdown),
-        SendTemplate(name: "Original, word for word", instruction: "", content: .original, format: .markdown),
+        SendTemplate(name: "Just the transcript", instruction: "", content: .clean, format: .markdown, usesDefaultName: true),
+        SendTemplate(name: "Original, word for word", instruction: "", content: .original, format: .markdown, usesDefaultName: true),
         SendTemplate(
             name: "To-dos for my agent",
-            instruction: "List every to-do in this conversation, with who owns it and when it is due. Reply as a checklist.",
-            content: .clean, format: .markdown
+            instruction: SendTemplate.todos.key,
+            content: .clean, format: .markdown, usesDefaultName: true, usesDefaultInstruction: true
         ),
         SendTemplate(
             name: "Highlights as notes",
-            instruction: "Turn each highlight into a short note. Keep the exact quote under it.",
-            content: .highlights, format: .text
+            instruction: SendTemplate.notes.key,
+            content: .highlights, format: .text, usesDefaultName: true, usesDefaultInstruction: true
         ),
     ]
 
@@ -128,7 +175,7 @@ enum Composer {
         var out = instruction(template)
         out += md ? "# \(title)\n\n" : "\(title)\n"
         out += body(detail, with: template, marksHighlights: marksHighlights, headings: 2)
-        out += md ? "—\nRecorded with jotto\n" : "Recorded with jotto\n"
+        out += (md ? "—\n" : "") + String(localized: "Recorded with jotto") + "\n"
         return out
     }
 
@@ -141,7 +188,7 @@ enum Composer {
         let heading = day.formatted(.dateTime.weekday(.wide).day().month(.wide))
         out += md ? "# \(heading)\n\n" : "\(heading)\n"
         let total = details.compactMap { d in d.detail.endedAt.map { $0.timeIntervalSince(d.detail.startedAt) } }.reduce(0, +)
-        let meta = [Format.plural(details.count, "recording"), total > 0 ? Format.length(total) : nil].compactMap { $0 }
+        let meta = [Format.plural(details.count, .recording), total > 0 ? Format.length(total) : nil].compactMap { $0 }
             .joined(separator: " · ")
         out += md ? "_\(meta)_\n\n" : "\(meta)\n\n"
         for (detail, title) in details.sorted(by: { $0.detail.startedAt < $1.detail.startedAt }) {
@@ -149,12 +196,12 @@ enum Composer {
             out += md ? "## \(name)\n\n" : "\(name)\n"
             out += body(detail, with: template, marksHighlights: marksHighlights, headings: 3, showsTime: false)
         }
-        out += md ? "—\nRecorded with jotto\n" : "Recorded with jotto\n"
+        out += (md ? "—\n" : "") + String(localized: "Recorded with jotto") + "\n"
         return out
     }
 
     private static func instruction(_ template: SendTemplate) -> String {
-        let instruction = template.instruction.trimmingCharacters(in: .whitespacesAndNewlines)
+        let instruction = template.displayInstruction.trimmingCharacters(in: .whitespacesAndNewlines)
         return instruction.isEmpty ? "" : "\(instruction)\n\n---\n\n"
     }
 
@@ -185,7 +232,7 @@ enum Composer {
         case .highlights:
             let highlights = detail.highlights ?? []
             if highlights.isEmpty {
-                out += "No highlights were marked in this recording.\n\n"
+                out += String(localized: "No highlights were marked in this recording.") + "\n\n"
             }
             let spoken = detail.blocks.filter { $0.backchannel != true }
             for h in highlights {
@@ -202,8 +249,8 @@ enum Composer {
     /// "At Lumen Café, San Francisco", or "From Lumen Café to Willow Park".
     static func placeLine(_ marks: [PlaceMark]) -> String? {
         guard let route = Places.route(marks), let start = marks.first(where: { $0.name != nil }) else { return nil }
-        if let end = route.end { return "From \(route.start) to \(end)" }
-        return "At \(Places.fullName(start) ?? route.start)"
+        if let end = route.end { return String(localized: "From \(route.start) to \(end)") }
+        return String(localized: "At \(Places.fullName(start) ?? route.start)")
     }
 
     private static func paragraphs(_ blocks: [TranscriptBlock], original: Bool, markdown md: Bool, times: Bool = true,
@@ -219,14 +266,15 @@ enum Composer {
             if highlights.contains(where: { $0.covers(block) }) {
                 let labels = (starts[block.id] ?? []).map { h in
                     let label = h.isSection
-                        ? "[ ] \(Format.clock(h.start)) – \(Format.clock(h.end)) · Section"
-                        : "★ \(Format.clock(h.at)) · Moment"
+                        ? String(localized: "[ ] \(Format.clock(h.start)) – \(Format.clock(h.end)) · Section")
+                        : String(localized: "★ \(Format.clock(h.at)) · Moment")
                     return md ? "> **\(label)**\n" : "> \(label)\n"
                 }
                 text = labels.joined() + "> " + text
             }
             if let name = moves[block.id]?.name {
-                out += md ? "_At \(name)_\n\n" : "At \(name)\n\n"
+                let location = String(localized: "At \(name)")
+                out += md ? "_\(location)_\n\n" : "\(location)\n\n"
             }
             let newSpeaker = previous == nil || block.speaker != previous?.speaker
             if newSpeaker {
@@ -341,9 +389,9 @@ struct SendView: View {
     private func row(_ t: SendTemplate) -> some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(t.name).font(.reading).foregroundStyle(Color.jText)
+                Text(t.displayName).font(.reading).foregroundStyle(Color.jText)
                 if !t.instruction.isEmpty {
-                    Text(t.instruction)
+                    Text(t.displayInstruction)
                         .font(.scaled(13, .regular, relativeTo: .footnote))
                         .foregroundStyle(Color.jText2)
                         .lineLimit(1)
@@ -362,7 +410,7 @@ struct SendView: View {
 
     private func usage(_ id: UUID) -> String? {
         guard let use = templates.uses[id], use.count > 0 else { return nil }
-        return "used \(Format.plural(use.count, "time"))"
+        return String(localized: "used \(Format.plural(use.count, .time))")
     }
 }
 
@@ -375,18 +423,18 @@ struct SendAutomaticallyPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                PageHeader(title: "Send automatically", detail: "When a transcript is ready, a shortcut sends it on. Nothing to tap.") { dismiss() }
+                PageHeader(title: String(localized: "Send automatically"), detail: String(localized: "When a transcript is ready, a shortcut sends it on. Nothing to tap.")) { dismiss() }
 
-                CardSectionTitle("Two steps").padding(.top, 28)
+                CardSectionTitle(String(localized: "Two steps")).padding(.top, 28)
                 VStack(spacing: 0) {
                     step(done: config.notifiesWhenReady, number: 1,
-                         title: "Notify when ready", detail: "The shortcut starts from it") {
+                         title: String(localized: "Notify when ready"), detail: String(localized: "The shortcut starts from it")) {
                         if config.notifiesWhenReady {
                             Text("On")
                                 .font(.scaled(15, .medium, relativeTo: .subheadline))
                                 .foregroundStyle(Color.jText2)
                         } else {
-                            pill("Turn on") {
+                            pill(String(localized: "Turn on")) {
                                 config.notifiesWhenReady = true
                                 Task { await Notifier.shared.askIfNeeded(fromSwitch: true) }
                             }
@@ -394,8 +442,8 @@ struct SendAutomaticallyPage: View {
                     }
                     Rectangle().fill(Color.jHairline).frame(height: 1).padding(.leading, 52)
                     step(done: false, number: 2,
-                         title: "Make the automation", detail: "In Shortcuts, under Automation") {
-                        pill("Open", outside: true) {
+                         title: String(localized: "Make the automation"), detail: String(localized: "In Shortcuts, under Automation")) {
+                        pill(String(localized: "Open"), outside: true) {
                             if let url = URL(string: "shortcuts://") { UIApplication.shared.open(url) }
                         }
                     }
@@ -412,9 +460,9 @@ struct SendAutomaticallyPage: View {
                     .padding(.horizontal, 18)
                     .padding(.top, 16)
                     FlowSteps(steps: [
-                        .init(icon: .app, label: "Notifies", value: "jotto"),
-                        .init(icon: .symbol("doc.text"), label: "Formats with", value: "A template"),
-                        .init(icon: .symbol("paperplane"), label: "Sends to", value: "Files or Mail"),
+                        .init(icon: .app, label: String(localized: "Notifies"), value: "jotto"),
+                        .init(icon: .symbol("doc.text"), label: String(localized: "Formats with"), value: String(localized: "A template")),
+                        .init(icon: .symbol("paperplane"), label: String(localized: "Sends to"), value: String(localized: "Files or Mail")),
                     ])
                     .padding(.vertical, 18)
                 }
@@ -486,7 +534,10 @@ struct TemplateEditor: View {
     private let isNew: Bool
 
     init(template: SendTemplate) {
-        _draft = State(initialValue: template)
+        var draft = template
+        draft.name = template.displayName
+        draft.instruction = template.displayInstruction
+        _draft = State(initialValue: draft)
         isNew = !SendTemplates.shared.all.contains { $0.id == template.id }
     }
 
@@ -502,6 +553,9 @@ struct TemplateEditor: View {
                 Spacer()
                 Button("Done") {
                     draft.name = draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if let original = SendTemplates.shared.all.first(where: { $0.id == draft.id }) {
+                        draft.preserveDefaults(from: original)
+                    }
                     SendTemplates.shared.save(draft)
                     dismiss()
                 }
@@ -551,7 +605,7 @@ struct TemplateEditor: View {
                     // name never rewraps as it comes and goes.
                     .padding(.trailing, 32)
                     .overlay(alignment: .trailing) {
-                        ClearButton(text: $draft.name, visible: nameFocused, label: "Clear name") { nameFocused = true }
+                        ClearButton(text: $draft.name, visible: nameFocused, label: String(localized: "Clear name")) { nameFocused = true }
                             .padding(.trailing, -4)
                     }
                     .animation(.easeOut(duration: 0.15), value: nameFocused && !draft.name.isEmpty)
@@ -559,7 +613,7 @@ struct TemplateEditor: View {
                     .padding(.bottom, 10)
                 Rectangle().fill(Color.jText).frame(height: 1.5)
 
-                label("Instruction, at the top")
+                label(String(localized: "Instruction, at the top"))
                 TextField("Optional. For example: list every to-do, with who owns it.", text: $draft.instruction, axis: .vertical)
                     .font(.reading)
                     .lineSpacing(4)
@@ -571,27 +625,27 @@ struct TemplateEditor: View {
                     .padding(.vertical, 14)
                     .fieldBackground(.jSheetFill)
                     .overlay(alignment: .topTrailing) {
-                        ClearButton(text: $draft.instruction, visible: instructionFocused, label: "Clear instruction") { instructionFocused = true }
+                        ClearButton(text: $draft.instruction, visible: instructionFocused, label: String(localized: "Clear instruction")) { instructionFocused = true }
                             .padding(.top, 4)
                             .padding(.trailing, 8)
                     }
                     .animation(.easeOut(duration: 0.15), value: instructionFocused && !draft.instruction.isEmpty)
 
-                label("Send")
+                label(String(localized: "Send"))
                 HStack(spacing: 8) {
                     ForEach(SendTemplate.Content.allCases, id: \.self) { content in
                         chip(content.label, on: draft.content == content) { draft.content = content }
                     }
                 }
 
-                label("As")
+                label(String(localized: "As"))
                 HStack(spacing: 8) {
                     ForEach(SendTemplate.Format.allCases, id: \.self) { format in
                         chip(format.label, on: draft.format == format) { draft.format = format }
                     }
                 }
 
-                label("Starts like this")
+                label(String(localized: "Starts like this"))
                 Text(preview)
                     .font(.system(size: 12, design: .monospaced))
                     .foregroundStyle(Color.jText)
@@ -644,13 +698,19 @@ struct TemplateEditor: View {
         var lines: [String] = []
         let instruction = draft.instruction.trimmingCharacters(in: .whitespacesAndNewlines)
         if !instruction.isEmpty { lines += [instruction, "", "---", ""] }
-        lines.append(md ? "# Coffee with Priya" : "Coffee with Priya")
-        lines.append(md ? "_Thu 31 Oct · 08:30 · 46 min_" : "Thu 31 Oct · 08:30 · 46 min")
+        lines.append((md ? "# " : "") + String(localized: "Coffee with Priya"))
+        let metadata = String(localized: "Thu 31 Oct · 08:30 · 46 min")
+        lines.append(md ? "_\(metadata)_" : metadata)
         lines.append("")
         switch draft.content {
-        case .clean: lines.append(md ? "**You** · 0:00\nThanks for making time." : "You · 0:00\nThanks for making time.")
-        case .original: lines.append(md ? "**You** · 0:00\nUm, thanks for, like, making time." : "You · 0:00\nUm, thanks for, like, making time.")
-        case .highlights: lines.append(md ? "## ★ 0:52\n\nAnd who reads the feedback?" : "★ 0:52\nAnd who reads the feedback?")
+        case .clean, .original:
+            let speaker = String(localized: "You")
+            let text = draft.content == .clean
+                ? String(localized: "Thanks for making time.")
+                : String(localized: "Um, thanks for, like, making time.")
+            lines.append((md ? "**\(speaker)**" : speaker) + " · 0:00\n" + text)
+        case .highlights:
+            lines.append((md ? "## ★ 0:52\n\n" : "★ 0:52\n") + String(localized: "And who reads the feedback?"))
         }
         lines.append("…")
         return lines.joined(separator: "\n")

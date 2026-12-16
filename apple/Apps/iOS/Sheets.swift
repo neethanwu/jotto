@@ -48,7 +48,7 @@ struct SendPanel: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(day == nil ? "Send" : "Send the day")
+                    Text(day == nil ? String(localized: "Send") : String(localized: "Send the day"))
                         .font(.sheetTitle)
                         .tracking(-0.48)
                         .foregroundStyle(Color.jText)
@@ -59,7 +59,7 @@ struct SendPanel: View {
                         .lineLimit(1)
                 }
                 Spacer()
-                CircleIconButton(glyph: .close, label: "Close", fill: .jSheetFill) {
+                CircleIconButton(glyph: .close, label: String(localized: "Close"), fill: .jSheetFill) {
                     if let closeDrawer { closeDrawer() } else { dismiss() }
                 }
             }
@@ -96,7 +96,7 @@ struct SendPanel: View {
                 Toggle(isOn: $marksHighlights) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Mark the highlights").font(.rowTitle).foregroundStyle(Color.jText)
-                        Text("\(Format.plural(highlightCount, "highlight")), quoted with ★ or [ ] and the time")
+                        Text("\(Format.plural(highlightCount, .highlight)), quoted with ★ or [ ] and the time")
                             .font(.metaSmall).foregroundStyle(Color.jText3)
                     }
                 }
@@ -134,7 +134,7 @@ struct SendPanel: View {
                     templates.recordUse(template.id)
                     copied = true
                 } label: {
-                    Text(copied ? "Copied" : "Copy")
+                    Text(copied ? String(localized: "Copied") : String(localized: "Copy"))
                         .font(.label)
                         .foregroundStyle(Color.jText)
                         .frame(maxWidth: .infinity, minHeight: 52)
@@ -149,7 +149,7 @@ struct SendPanel: View {
                 } label: {
                     HStack(spacing: 8) {
                         GlyphView(glyph: .sendFilled, color: .jBg).frame(width: 18, height: 18)
-                        Text(exporting ? "Preparing audio" : "Send…")
+                        Text(exporting ? String(localized: "Preparing audio") : String(localized: "Send…"))
                     }
                     .font(.label)
                     .foregroundStyle(Color.jBg)
@@ -183,7 +183,7 @@ struct SendPanel: View {
     private var subtitle: String {
         if let day {
             let total = items.compactMap { i in i.detail.endedAt.map { $0.timeIntervalSince(i.detail.startedAt) } }.reduce(0, +)
-            return [day.formatted(.dateTime.weekday(.wide).day().month(.abbreviated)), Format.plural(items.count, "recording"),
+            return [day.formatted(.dateTime.weekday(.wide).day().month(.abbreviated)), Format.plural(items.count, .recording),
                     total > 0 ? Format.length(total) : nil].compactMap { $0 }.joined(separator: " · ")
         }
         let length = detail.endedAt.map { Format.length($0.timeIntervalSince(detail.startedAt)) }
@@ -201,7 +201,7 @@ struct SendPanel: View {
     /// template asks for, cut to one line.
     private func row(_ t: SendTemplate) -> some View {
         let on = t.id == selectedID
-        let instruction = t.instruction.trimmingCharacters(in: .whitespacesAndNewlines)
+        let instruction = t.displayInstruction.trimmingCharacters(in: .whitespacesAndNewlines)
         return Button { select(t.id) } label: {
             HStack(alignment: .top, spacing: 12) {
                 ZStack {
@@ -216,14 +216,14 @@ struct SendPanel: View {
                 .scaleEffect(on ? 1 : 0.92)
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(t.name)
+                        Text(t.displayName)
                             .font(.reading)
                             .foregroundStyle(Color.jText)
                             .lineLimit(1)
                         Spacer(minLength: 8)
                         Text(t.summary).font(.metaSmall).foregroundStyle(Color.jText3)
                     }
-                    Text(instruction.isEmpty ? "No instruction" : instruction.replacingOccurrences(of: "\n", with: " "))
+                    Text(instruction.isEmpty ? String(localized: "No instruction") : instruction.replacingOccurrences(of: "\n", with: " "))
                         .font(.metaSmall)
                         .foregroundStyle(Color.jText3)
                         .lineLimit(1)
@@ -251,14 +251,15 @@ struct SendPanel: View {
     private var placeDetail: String? {
         let named = items.compactMap { Places.route($0.detail.places) }
         guard let first = named.first else { return nil }
-        if day != nil { return "Where each one was said, over its text" }
-        return withAudio ? "\(first.start), in the text and the audio" : "\(first.start), at the top of the text"
+        if day != nil { return String(localized: "Where each one was said, over its text") }
+        return withAudio ? String(localized: "\(first.start), in the text and the audio") : String(localized: "\(first.start), at the top of the text")
     }
 
     private var audioDetail: String {
-        if exporting { return "Preparing the file" }
+        if exporting { return String(localized: "Preparing the file") }
         let length = detail.endedAt.map { Format.length($0.timeIntervalSince(detail.startedAt)) }
-        return [length, "as one m4a file"].compactMap { $0 }.joined(separator: ", ")
+        if let length { return String(localized: "\(length), as one m4a file") }
+        return String(localized: "as one m4a file")
     }
 
     private var shareItems: [Any] {

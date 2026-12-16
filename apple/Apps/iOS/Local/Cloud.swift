@@ -16,9 +16,9 @@ enum Cloud {
         var name: String {
             switch self {
             case .openRouter: "OpenRouter"
-            case .bailian: "Bailian"
-            case .siliconFlow: "SiliconFlow"
-            case .compatible: "Other service"
+            case .bailian: String(localized: "Bailian")
+            case .siliconFlow: String(localized: "SiliconFlow")
+            case .compatible: String(localized: "Other service")
             }
         }
     }
@@ -242,7 +242,7 @@ enum Cloud {
     private static let wavOnly: Set<String> = ["microsoft/mai-transcribe-2", "meta/muse-voice-transcribe-1.0"]
 
     static func displayName(_ model: String, in list: [Suggestion]) -> String {
-        if model.isEmpty { return "Not set" }
+        if model.isEmpty { return String(localized: "Not set") }
         return list.first { $0.id == model }?.name ?? model.split(separator: "/").last.map(String.init) ?? model
     }
 
@@ -272,12 +272,12 @@ enum Cloud {
         case noKey, badAddress, rejected, unreachable(String), refused(String), unreadable
         var errorDescription: String? {
             switch self {
-            case .noKey: "No API key yet. Add one in Settings → Processing."
-            case .badAddress: "The service address doesn't look right. Check it in Settings → Processing."
-            case .rejected: "The API key was turned down. Check it in Settings → Processing."
-            case let .unreachable(why): "Couldn't reach the transcription service. \(why)"
+            case .noKey: String(localized: "No API key yet. Add one in Settings → Processing.")
+            case .badAddress: String(localized: "The service address doesn't look right. Check it in Settings → Processing.")
+            case .rejected: String(localized: "The API key was turned down. Check it in Settings → Processing.")
+            case let .unreachable(why): String(localized: "Couldn't reach the transcription service. \(why)")
             case let .refused(why): why
-            case .unreadable: "The service's answer couldn't be read."
+            case .unreadable: String(localized: "The service's answer couldn't be read.")
             }
         }
 
@@ -323,11 +323,11 @@ enum Cloud {
         switch status {
         case 200..<300: return data
         case 401, 403: throw Failure.rejected
-        case 408, 429, 500...599: throw Failure.unreachable("It answered \(status); jotto will try again.")
+        case 408, 429, 500...599: throw Failure.unreachable(String(localized: "It answered \(status); jotto will try again."))
         default:
             let message = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])
                 .flatMap { ($0["error"] as? [String: Any])?["message"] as? String ?? $0["error"] as? String }
-            throw Failure.refused(message ?? "The service answered \(status).")
+            throw Failure.refused(message ?? String(localized: "The service answered \(status)."))
         }
     }
 
@@ -505,7 +505,7 @@ enum Cloud {
         let audio = try await Task.detached { try Self.wav16k(from: url) }.value
         let encoded = audio.base64EncodedString()
         // Bailian takes up to 10 MB: about four minutes; parts are about one.
-        guard encoded.utf8.count < 10_000_000 else { throw Failure.refused("This part is too long for Qwen3-ASR Flash.") }
+        guard encoded.utf8.count < 10_000_000 else { throw Failure.refused(String(localized: "This part is too long for Qwen3-ASR Flash.")) }
         let body: [String: Any] = [
             "model": model,
             "messages": [["role": "user", "content": [

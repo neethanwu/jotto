@@ -10,9 +10,9 @@ enum Trimmer {
         case gone, tooShort, audio(String)
         var errorDescription: String? {
             switch self {
-            case .gone: "That recording isn't in jotto any more."
-            case .tooShort: "Keep at least a few seconds."
-            case let .audio(why): "Couldn't cut the audio. \(why)"
+            case .gone: String(localized: "That recording isn't in jotto any more.")
+            case .tooShort: String(localized: "Keep at least a few seconds.")
+            case let .audio(why): String(localized: "Couldn't cut the audio. \(why)")
             }
         }
     }
@@ -183,7 +183,7 @@ enum Trimmer {
             }
             let asset = AVURLAsset(url: piece.source)
             guard let export = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetAppleM4A) else {
-                throw Failure.audio("This audio can't be cut.")
+                throw Failure.audio(String(localized: "This audio can't be cut."))
             }
             export.timeRange = CMTimeRange(
                 start: CMTime(seconds: piece.from, preferredTimescale: 600),

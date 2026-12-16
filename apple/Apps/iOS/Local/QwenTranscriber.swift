@@ -45,7 +45,7 @@ enum QwenTranscriber {
     static func load(_ url: URL) throws -> [Float] {
         let file = try AVAudioFile(forReading: url)
         let target = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: Double(QwenASR.sampleRate), channels: 1, interleaved: false)!
-        guard let converter = AVAudioConverter(from: file.processingFormat, to: target) else { throw QwenError.badOutput("audio format") }
+        guard let converter = AVAudioConverter(from: file.processingFormat, to: target) else { throw QwenError.badOutput(String(localized: "audio format")) }
         let ratio = target.sampleRate / file.processingFormat.sampleRate
         var out: [Float] = []
         out.reserveCapacity(Int(Double(file.length) * ratio) + 1024)

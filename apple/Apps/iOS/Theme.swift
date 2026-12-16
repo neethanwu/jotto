@@ -362,7 +362,7 @@ extension View {
 struct ClearButton: View {
     @Binding var text: String
     var visible = true
-    var label = "Clear"
+    var label = String(localized: "Clear")
     /// After clearing: usually, put the cursor back in the field.
     var then: () -> Void = {}
 
@@ -407,7 +407,7 @@ struct JottoToggleStyle: ToggleStyle {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityValue(configuration.isOn ? "On" : "Off")
+        .accessibilityValue(configuration.isOn ? String(localized: "On") : String(localized: "Off"))
         .accessibilityAddTraits(.isToggle)
         .sensoryFeedback(.selection, trigger: configuration.isOn)
     }
@@ -491,7 +491,7 @@ struct BreathingDot: View {
             .opacity(dim ? 0.7 : 1)
             .animation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true), value: dim)
             .onAppear { if !reduceMotion { dim = true } }
-            .accessibilityLabel("Recording")
+            .accessibilityLabel(String(localized: "recording.inProgress", defaultValue: "Recording"))
     }
 }
 

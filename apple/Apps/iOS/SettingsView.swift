@@ -35,30 +35,30 @@ struct SettingsView: View {
                 FlowCard(change: { router.settings.append(.processing) })
                     .padding(.top, 16)
 
-                CardSection("While you record", inset: 56) {
+                CardSection(String(localized: "While you record"), inset: 56) {
                     if inbox.watchApp != .noWatch || Inbox.debugHardware != nil {
                         NavigationLink(value: Route.startRecording) {
-                            CardRow("Start recording", icon: "applewatch", value: WatchWays.of(inbox.watchHardware).label)
+                            CardRow(String(localized: "Start recording"), icon: "applewatch", value: WatchWays.of(inbox.watchHardware).label)
                         }
                     }
                     NavigationLink(value: Route.highlights) {
-                        CardRow("Highlights", icon: "star", value: "\(config.momentBefore) s · \(config.momentAfter) s")
+                        CardRow(String(localized: "Highlights"), icon: "star", value: String(localized: "\(config.momentBefore) s · \(config.momentAfter) s"))
                     }
                     NavigationLink(value: Route.places) {
-                        CardRow("Location", icon: "pin", value: placesValue,
+                        CardRow(String(localized: "Location"), icon: "pin", value: placesValue,
                                 warns: places.isDenied && places.wantsPlaces)
                     }
                 }
 
-                CardSection("Transcripts", inset: 56) {
-                    ExpandRow(title: "Open in", icon: "doc.text", value: config.opensOriginal ? "Original" : "Formatted",
+                CardSection(String(localized: "Transcripts"), inset: 56) {
+                    ExpandRow(title: String(localized: "Open in"), icon: "doc.text", value: config.opensOriginal ? String(localized: "Original") : String(localized: "Formatted"),
                               open: openBinding(.openIn)) {
-                        ChoiceLine(name: "Formatted", detail: "Tidied into sentences, fillers taken out",
+                        ChoiceLine(name: String(localized: "Formatted"), detail: String(localized: "Tidied into sentences, fillers taken out"),
                                    selected: !config.opensOriginal, first: true, underIcon: true) { pick { config.opensOriginal = false } }
-                        ChoiceLine(name: "Original", detail: "Every word, with the cuts struck through",
+                        ChoiceLine(name: String(localized: "Original"), detail: String(localized: "Every word, with the cuts struck through"),
                                    selected: config.opensOriginal, underIcon: true) { pick { config.opensOriginal = true } }
                     }
-                    ExpandRow(title: "Keep audio", icon: "waveform", value: KeepAudio.label(config.keepAudioDays),
+                    ExpandRow(title: String(localized: "Keep audio"), icon: "waveform", value: KeepAudio.label(config.keepAudioDays),
                               open: openBinding(.keepAudio)) {
                         ForEach(Array(KeepAudio.options.enumerated()), id: \.element) { i, days in
                             ChoiceLine(name: KeepAudio.label(days),
@@ -72,26 +72,26 @@ struct SettingsView: View {
                 .sensoryFeedback(.selection, trigger: config.keepAudioDays)
 
                 VStack(alignment: .leading, spacing: 0) {
-                    CardSectionTitle("Your month")
+                    CardSectionTitle(String(localized: "Your month"))
                     MonthCard(entries: library.entries)
                 }
                 .padding(.top, 28)
 
-                CardSection("About") {
-                    Link(destination: Links.support) { CardRow("Help and feedback", accessory: .outside) }
-                    Link(destination: Links.privacy) { CardRow("Privacy policy", accessory: .outside) }
-                    Link(destination: Links.source) { CardRow("Source code", value: "GitHub", accessory: .outside) }
+                CardSection(String(localized: "About")) {
+                    Link(destination: Links.support) { CardRow(String(localized: "Help and feedback"), accessory: .outside) }
+                    Link(destination: Links.privacy) { CardRow(String(localized: "Privacy policy"), accessory: .outside) }
+                    Link(destination: Links.source) { CardRow(String(localized: "Source code"), value: "GitHub", accessory: .outside) }
                     NavigationLink(value: Route.acknowledgements) {
-                        CardRow("Acknowledgements")
+                        CardRow(String(localized: "Acknowledgements"))
                     }
                 }
 
                 // For testing: gone in the App Store build.
                 if isBeta {
-                    CardSection("Beta") {
+                    CardSection(String(localized: "Beta")) {
                         CardRow("Apple Watch", value: inbox.watchStatus.capitalizedFirst, accessory: .none)
                         NavigationLink(value: Route.inbox) {
-                            CardRow("Files from the watch", value: "\(inbox.items.count)")
+                            CardRow(String(localized: "Files from the watch"), value: "\(inbox.items.count)")
                         }
                     }
                 }
@@ -130,8 +130,8 @@ struct SettingsView: View {
     }
 
     private var placesValue: String {
-        if places.isDenied, places.wantsPlaces { return "Not allowed" }
-        return places.isOn ? "On" : "Off"
+        if places.isDenied, places.wantsPlaces { return String(localized: "Not allowed") }
+        return places.isOn ? String(localized: "On") : String(localized: "Off")
     }
 }
 
@@ -165,9 +165,9 @@ struct FlowCard: View {
                     .padding(.top, 16)
 
                     FlowSteps(steps: [
-                        .init(icon: .symbol("applewatch"), label: "Records", value: "Apple Watch"),
-                        .init(icon: .symbol("iphone"), label: "Transcribes", value: transcribes),
-                        .init(icon: .symbol("text.alignleft"), label: "Tidies and titles", value: tidies ?? "Off", off: tidies == nil),
+                        .init(icon: .symbol("applewatch"), label: String(localized: "Records"), value: "Apple Watch"),
+                        .init(icon: .symbol("iphone"), label: String(localized: "Transcribes"), value: transcribes),
+                        .init(icon: .symbol("text.alignleft"), label: String(localized: "Tidies and titles"), value: tidies ?? String(localized: "Off"), off: tidies == nil),
                     ])
                     .padding(.top, 18)
                     .padding(.bottom, 18)
@@ -208,7 +208,7 @@ struct FlowCard: View {
     }
 
     private var transcribes: String {
-        Cloud.isOn ? Cloud.sendsTo : "This iPhone"
+        Cloud.isOn ? Cloud.sendsTo : String(localized: "This iPhone")
     }
 
     /// Nil when nothing on this iPhone can: no Apple Intelligence here.
@@ -419,7 +419,7 @@ struct PageHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                CircleIconButton(glyph: .back, label: "Back", action: back)
+                CircleIconButton(glyph: .back, label: String(localized: "Back"), action: back)
                 Spacer()
             }
             .frame(height: 52)
@@ -578,9 +578,9 @@ enum KeepAudio {
 
     static func label(_ days: Int) -> String {
         switch days {
-        case 0: "Forever"
-        case 365: "1 year"
-        default: "\(days) days"
+        case 0: String(localized: "Forever")
+        case 365: String(localized: "1 year")
+        default: String(localized: "\(days) days")
         }
     }
 }
@@ -607,7 +607,7 @@ struct MonthCard: View {
             HStack {
                 Text("Recorded in \(monthName)")
                 Spacer()
-                Text("\(Format.plural(inMonth.count, "recording")) · \(Format.plural(perDay.count, "day"))")
+                Text("\(Format.plural(inMonth.count, .recording)) · \(Format.plural(perDay.count, .day))")
             }
             .font(.scaled(11, .medium, relativeTo: .caption2).monospacedDigit())
             .foregroundStyle(Color.jText3)
@@ -675,8 +675,8 @@ extension Format {
     /// "3 h 18", "46 min".
     static func hours(_ seconds: Int) -> String {
         let minutes = seconds / 60
-        if minutes < 60 { return "\(minutes) min" }
-        return minutes % 60 == 0 ? "\(minutes / 60) h" : "\(minutes / 60) h \(minutes % 60)"
+        if minutes < 60 { return String(localized: "\(minutes) min") }
+        return minutes % 60 == 0 ? String(localized: "\(minutes / 60) h") : String(localized: "\(minutes / 60) h \(minutes % 60)")
     }
 }
 

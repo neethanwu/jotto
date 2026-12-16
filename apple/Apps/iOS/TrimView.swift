@@ -55,7 +55,9 @@ struct TrimView: View {
                     if gone > 0 {
                         HStack(spacing: 6) {
                             GlyphView(glyph: .star, color: .jText3).frame(width: 13, height: 13)
-                            Text("\(Format.plural(gone, "highlight")) \(gone == 1 ? "is" : "are") in the part that goes")
+                            Text(gone == 1
+                                 ? String(localized: "\(Format.plural(gone, .highlight)) is in the part that goes")
+                                 : String(localized: "\(Format.plural(gone, .highlight)) are in the part that goes"))
                         }
                         .font(.meta)
                         .foregroundStyle(Color.jText3)
@@ -98,7 +100,7 @@ struct TrimView: View {
 
     private var topBar: some View {
         HStack {
-            CircleIconButton(glyph: .close, label: "Cancel") { dismiss() }
+            CircleIconButton(glyph: .close, label: String(localized: "Cancel")) { dismiss() }
             Spacer()
             Button {
                 player.stop()
@@ -134,8 +136,8 @@ struct TrimView: View {
                 .padding(.top, 6)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityLabel("Trim \(detail.title ?? Format.provisionalTitle(detail.startedAt))")
-            (Text(Format.clock(end - start)).foregroundStyle(Color.jText)
-                + Text(" kept of \(Format.clock(total))").foregroundStyle(Color.jText3))
+            Text("\(Text(Format.clock(end - start)).foregroundStyle(Color.jText)) kept of \(Format.clock(total))")
+                .foregroundStyle(Color.jText3)
                 .font(.scaled(17, .semibold, relativeTo: .body).monospacedDigit())
                 .contentTransition(.numericText())
                 .padding(.top, 8)
@@ -146,11 +148,11 @@ struct TrimView: View {
     /// to it, so the edges can be set between two sentences.
     private var edges: some View {
         VStack(alignment: .leading, spacing: 24) {
-            edge("Starts with", lines: [
+            edge(String(localized: "Starts with"), lines: [
                 said.last { mid($0) < start }.map { ($0, false) },
                 said.first { mid($0) >= start && mid($0) <= end }.map { ($0, true) },
             ])
-            edge("Ends with", lines: [
+            edge(String(localized: "Ends with"), lines: [
                 said.last { mid($0) <= end && mid($0) >= start }.map { ($0, true) },
                 said.first { mid($0) > end }.map { ($0, false) },
             ])
@@ -177,7 +179,7 @@ struct TrimView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel("\(kept ? "Kept" : "Cut"): \(u.text)")
+                .accessibilityLabel(kept ? String(localized: "Kept: \(u.text)") : String(localized: "Cut: \(u.text)"))
             }
             if lines.allSatisfy({ $0 == nil }) {
                 Text("Nothing said here")
@@ -190,10 +192,10 @@ struct TrimView: View {
     /// Hear where it starts, or the last few seconds before it ends.
     private var previewBar: some View {
         HStack(spacing: 10) {
-            previewButton("Play from \(Format.clock(start))", playing: player.isPlaying && hearing == 0) {
+            previewButton(String(localized: "Play from \(Format.clock(start))"), playing: player.isPlaying && hearing == 0) {
                 play(0, from: start)
             }
-            previewButton("Hear the end", playing: player.isPlaying && hearing == 1) {
+            previewButton(String(localized: "Hear the end"), playing: player.isPlaying && hearing == 1) {
                 play(1, from: max(start, end - 6))
             }
         }
@@ -296,16 +298,16 @@ private struct TrimChoice: View {
                         .foregroundStyle(Color.jText3)
                 }
                 Spacer()
-                CircleIconButton(glyph: .close, label: "Cancel", fill: .jSheetFill) { closeDrawer?() }
+                CircleIconButton(glyph: .close, label: String(localized: "Cancel"), fill: .jSheetFill) { closeDrawer?() }
             }
 
             strip
                 .padding(.top, 18)
 
             VStack(spacing: 8) {
-                option("Save as New Recording", "The \(Format.clock(total)) original stays as it is",
+                option(String(localized: "Save as New Recording"), String(localized: "The \(Format.clock(total)) original stays as it is"),
                        symbol: "plus.square.on.square", asNew: true)
-                option("Trim This Recording", "What's cut is deleted for good",
+                option(String(localized: "Trim This Recording"), String(localized: "What's cut is deleted for good"),
                        symbol: "scissors", asNew: false, destructive: true)
             }
             .padding(.top, 22)
@@ -316,8 +318,8 @@ private struct TrimChoice: View {
 
     private var cut: String {
         let head = start, tail = total - end
-        if head > 0.5, tail > 0.5 { return "Cuts \(Format.clock(head)) from the start, \(Format.clock(tail)) from the end" }
-        return head > 0.5 ? "Cuts \(Format.clock(head)) from the start" : "Cuts \(Format.clock(tail)) from the end"
+        if head > 0.5, tail > 0.5 { return String(localized: "Cuts \(Format.clock(head)) from the start, \(Format.clock(tail)) from the end") }
+        return head > 0.5 ? String(localized: "Cuts \(Format.clock(head)) from the start") : String(localized: "Cuts \(Format.clock(tail)) from the end")
     }
 
     /// The whole recording as a thin bar, the part kept in ink.
@@ -403,10 +405,10 @@ struct TrimBar: View {
                         .frame(width: 2, height: Self.waveHeight - 12)
                         .offset(x: x(playhead, track) - 1, y: Self.marksHeight + 6)
                 }
-                handleForVoiceOver("Start", value: start, xCenter: xs - Self.handle / 2) { step in
+                handleForVoiceOver(String(localized: "Start"), value: start, xCenter: xs - Self.handle / 2) { step in
                     start = min(max(0, start + step), end - Trimmer.shortest)
                 }
-                handleForVoiceOver("End", value: end, xCenter: xe + Self.handle / 2) { step in
+                handleForVoiceOver(String(localized: "End"), value: end, xCenter: xe + Self.handle / 2) { step in
                     end = max(min(total, end + step), start + Trimmer.shortest)
                 }
             }

@@ -68,7 +68,9 @@ private struct ReadyScreen: View {
                     } label: {
                         HStack(spacing: 8) {
                             DashedRing()
-                            Text("\(transfer.pending.count) \(transfer.pending.count == 1 ? "recording" : "recordings") to send")
+                            Text(transfer.pending.count == 1
+                                ? String(localized: "1 recording to send")
+                                : String(localized: "\(transfer.pending.count) recordings to send"))
                                 .font(.system(size: 13, weight: .medium))
                         }
                         .frame(maxWidth: .infinity, minHeight: 40)
@@ -94,10 +96,7 @@ private struct ReadyScreen: View {
 
     private var todayLine: String {
         let today = History.shared.today
-        guard !today.isEmpty else { return "Nothing yet today" }
-        let minutes = Int(today.map(\.length).reduce(0, +) / 60)
-        let length = minutes < 60 ? "\(minutes) min" : "\(minutes / 60) h \(String(format: "%02d", minutes % 60))"
-        return "\(today.count) today · \(length)"
+        return WatchFace.todayLine(.init(todayCount: today.count, todaySeconds: today.map(\.length).reduce(0, +)))
     }
 }
 
@@ -189,18 +188,18 @@ private struct RecordingScreen: View {
     }
 
     private func statusText(now: Date) -> String {
-        if recorder.state == .interrupted { return "Paused" }
-        if justMarked { return "Marked · \(recorder.marks)" }
-        if let begin = recorder.sectionStartedAt { return "Section \(clock(since: begin, now: now))" }
-        return "Recording"
+        if recorder.state == .interrupted { return String(localized: "Paused") }
+        if justMarked { return String(localized: "Marked · \(recorder.marks)") }
+        if let begin = recorder.sectionStartedAt { return String(localized: "Section \(clock(since: begin, now: now))") }
+        return String(localized: "recording.inProgress", defaultValue: "Recording")
     }
 
     private var hint: String {
-        if holding { return "Let go to keep recording" }
-        if hintFlash { return "Hold the dot to stop" }
-        if recorder.state == .interrupted { return "Paused by another app" }
-        if recorder.sectionStartedAt != nil { return "Tap [ ] to end the section" }
-        return "Hold the dot to stop"
+        if holding { return String(localized: "Let go to keep recording") }
+        if hintFlash { return String(localized: "Hold the dot to stop") }
+        if recorder.state == .interrupted { return String(localized: "Paused by another app") }
+        if recorder.sectionStartedAt != nil { return String(localized: "Tap [ ] to end the section") }
+        return String(localized: "Hold the dot to stop")
     }
 
     // MARK: Controls
@@ -235,7 +234,7 @@ private struct RecordingScreen: View {
         .buttonStyle(.plain)
         .opacity(holding ? 0.35 : 1)
         .disabled(holding)
-        .accessibilityLabel(open ? "End section" : "Start section")
+        .accessibilityLabel(open ? String(localized: "End section") : String(localized: "Start section"))
     }
 
     private func dot(size: CGFloat) -> some View {
@@ -374,7 +373,9 @@ private struct SavedScreen: View {
                     .frame(width: 34, height: 26)
             }
             Text("Saved").font(.system(size: 17, weight: .semibold)).padding(.top, 4)
-            Text("\(clock) · \(sentNow ? "to iPhone" : "on this watch")")
+            Text(sentNow
+                ? String(localized: "\(clock) · to iPhone")
+                : String(localized: "\(clock) · on this watch"))
                 .font(.system(size: 12, weight: .medium).monospacedDigit())
                 .foregroundStyle(Color.ink500)
         }

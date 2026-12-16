@@ -7,12 +7,16 @@ struct HighlightsPage: View {
     @Environment(\.dismiss) private var dismiss
     @Bindable private var config: AppConfig = .shared
 
-    private static let presets: [(name: String, seconds: Int)] = [("Quick", 5), ("Moment", 10), ("Long", 30)]
+    private static let presets: [(name: String, seconds: Int)] = [
+        (String(localized: "Quick"), 5),
+        (String(localized: "Moment"), 10),
+        (String(localized: "Long"), 30),
+    ]
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                PageHeader(title: "Highlights", detail: "Tap the star while you record. jotto keeps the moments around it.") { dismiss() }
+                PageHeader(title: String(localized: "Highlights"), detail: String(localized: "Tap the star while you record. jotto keeps the moments around it.")) { dismiss() }
 
                 StarReach(config: config)
                     .padding(.top, 24)
@@ -121,8 +125,8 @@ struct StarReach: View {
                 .offset(x: Self.inset + mid - 60, y: 10)
                 .accessibilityHidden(true)
 
-                handle(at: left, label: "Before the tap", seconds: $config.momentBefore, scale: scale) { mid - $0 }
-                handle(at: right, label: "After the tap", seconds: $config.momentAfter, scale: scale) { $0 - mid }
+                handle(at: left, label: String(localized: "Before the tap"), seconds: $config.momentBefore, scale: scale) { mid - $0 }
+                handle(at: right, label: String(localized: "After the tap"), seconds: $config.momentAfter, scale: scale) { $0 - mid }
 
                 HStack {
                     Text("← \(config.momentBefore) s")

@@ -28,7 +28,7 @@ struct RecordingLiveActivity: Widget {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 7) {
                             Circle().fill(orange).frame(width: 10, height: 10)
-                            Text("Recording").font(.system(size: 16, weight: .semibold)).foregroundStyle(ink50)
+                            Text(String(localized: "recording.inProgress", defaultValue: "Recording")).font(.system(size: 16, weight: .semibold)).foregroundStyle(ink50)
                         }
                         Text(Self.meta(context, short: true))
                             .font(.system(size: 12, weight: .medium).monospacedDigit())
@@ -52,7 +52,7 @@ struct RecordingLiveActivity: Widget {
                     VStack(alignment: .leading, spacing: 10) {
                         // The latest line once there is one. A Live Activity
                         // can't animate, so no level bars pretending to move.
-                        Text(context.state.lastLine.map { "…" + $0 } ?? "Listening. Text arrives about a minute behind")
+                        Text(context.state.lastLine.map { "…" + $0 } ?? String(localized: "Listening. Text arrives about a minute behind"))
                             .font(.system(size: 14))
                             .foregroundStyle(ink500)
                             .lineLimit(1)
@@ -85,9 +85,17 @@ struct RecordingLiveActivity: Widget {
     /// "Since 14:00 · 2 marks"; in the island, "14:00 · 2 marks".
     static func meta(_ context: ActivityViewContext<RecordingActivity>, short: Bool = false) -> String {
         let time = context.attributes.startedAt.formatted(date: .omitted, time: .shortened)
-        let since = short ? time : "Since " + time
         let marks = context.state.marks
-        return marks == 0 ? since : "\(since) · \(marks) \(marks == 1 ? "mark" : "marks")"
+        if short {
+            if marks == 0 { return time }
+            return marks == 1
+                ? String(localized: "\(time) · 1 mark")
+                : String(localized: "\(time) · \(marks) marks")
+        }
+        if marks == 0 { return String(localized: "Since \(time)") }
+        return marks == 1
+            ? String(localized: "Since \(time) · 1 mark")
+            : String(localized: "Since \(time) · \(marks) marks")
     }
 }
 
@@ -99,7 +107,7 @@ private struct LockScreenView: View {
             HStack(spacing: 12) {
                 Circle().fill(orange).frame(width: 32, height: 32)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Recording").font(.system(size: 17, weight: .semibold)).foregroundStyle(ink50)
+                    Text(String(localized: "recording.inProgress", defaultValue: "Recording")).font(.system(size: 17, weight: .semibold)).foregroundStyle(ink50)
                     Text(RecordingLiveActivity.meta(context))
                         .font(.system(size: 13, weight: .medium).monospacedDigit())
                         .foregroundStyle(ink500)
@@ -139,7 +147,7 @@ private struct Controls: View {
                 HStack(spacing: 6) {
                     Brackets().stroke(style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
                         .frame(width: 11, height: 11)
-                    Text(context.state.sectionOpen ? "End section" : "Section")
+                    Text(context.state.sectionOpen ? String(localized: "End section") : String(localized: "Section"))
                 }
             }
             .buttonStyle(Pill(accent: context.state.sectionOpen, height: compact ? 30 : 34))

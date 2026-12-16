@@ -57,11 +57,11 @@ actor OnDeviceTranscriber {
     private func requireInstalled(_ locale: Locale) async throws -> SpeechTranscriber {
         guard SpeechTranscriber.isAvailable,
               await SpeechTranscriber.supportedLocale(equivalentTo: locale) != nil else {
-            throw Failure.notReady("On-device transcription isn't available for \(locale.identifier)")
+            throw Failure.notReady(String(localized: "On-device transcription isn't available for \(locale.identifier)"))
         }
         let transcriber = SpeechTranscriber(locale: locale, preset: .transcription)
         guard await AssetInventory.status(forModules: [transcriber]) == .installed else {
-            throw Failure.notReady("Getting the \(Self.name(locale)) speech model ready")
+            throw Failure.notReady(String(localized: "Getting the \(Self.name(locale)) speech model ready"))
         }
         return transcriber
     }

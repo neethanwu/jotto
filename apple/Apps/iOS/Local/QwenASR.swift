@@ -164,9 +164,9 @@ final class QwenASR {
             "mel_length": MLFeatureValue(multiArray: length),
         ]))
         guard let embeddings = output.featureValue(for: "audio_embeddings")?.multiArrayValue,
-              let count = output.featureValue(for: "output_length")?.multiArrayValue else { throw QwenError.badOutput("encoder") }
+              let count = output.featureValue(for: "output_length")?.multiArrayValue else { throw QwenError.badOutput(String(localized: "encoder")) }
         let rows = embeddings.shape.count >= 2 ? embeddings.shape[embeddings.shape.count - 2].intValue : 0
-        guard embeddings.shape.last?.intValue == hidden else { throw QwenError.badOutput("encoder width") }
+        guard embeddings.shape.last?.intValue == hidden else { throw QwenError.badOutput(String(localized: "encoder width")) }
         return (embeddings, min(max(0, count[0].intValue), rows))
     }
 
@@ -174,7 +174,7 @@ final class QwenASR {
         let id = try MLMultiArray(shape: [1, 1], dataType: .int32)
         id[0] = NSNumber(value: token)
         let output = try embedding.prediction(from: MLDictionaryFeatureProvider(dictionary: ["token_id": MLFeatureValue(multiArray: id)]))
-        guard let vector = output.featureValue(for: "embedding")?.multiArrayValue else { throw QwenError.badOutput("embedding") }
+        guard let vector = output.featureValue(for: "embedding")?.multiArrayValue else { throw QwenError.badOutput(String(localized: "embedding")) }
         return vector
     }
 
@@ -254,13 +254,13 @@ final class QwenASR {
                 "positions": MLFeatureValue(multiArray: positions),
                 "attention_mask": MLFeatureValue(multiArray: mask),
             ]), using: state1)
-            guard let middle = out1.featureValue(for: "hidden_state")?.multiArrayValue else { throw QwenError.badOutput("decoder part 1") }
+            guard let middle = out1.featureValue(for: "hidden_state")?.multiArrayValue else { throw QwenError.badOutput(String(localized: "decoder part 1")) }
             let out2 = try model.part2.prediction(from: MLDictionaryFeatureProvider(dictionary: [
                 "input_embeds": MLFeatureValue(multiArray: middle),
                 "positions": MLFeatureValue(multiArray: positions),
                 "attention_mask": MLFeatureValue(multiArray: mask),
             ]), using: state2)
-            guard let logits = out2.featureValue(for: "logits")?.multiArrayValue else { throw QwenError.badOutput("decoder part 2") }
+            guard let logits = out2.featureValue(for: "logits")?.multiArrayValue else { throw QwenError.badOutput(String(localized: "decoder part 2")) }
             return logits
         }
     }
@@ -382,9 +382,9 @@ enum QwenError: LocalizedError {
     case badOutput(String), tooLong, badVocab
     var errorDescription: String? {
         switch self {
-        case let .badOutput(what): "The speech model gave something unexpected (\(what))."
-        case .tooLong: "Too much speech for the model in one go."
-        case .badVocab: "The speech model's word list is damaged."
+        case let .badOutput(what): String(localized: "The speech model gave something unexpected (\(what)).")
+        case .tooLong: String(localized: "Too much speech for the model in one go.")
+        case .badVocab: String(localized: "The speech model's word list is damaged.")
         }
     }
 }

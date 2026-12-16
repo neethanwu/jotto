@@ -217,10 +217,10 @@ struct TabBar: View {
 
     private var pillBar: some View {
         HStack(spacing: 4) {
-            item(.days, "Days") { DaysIcon(selected: $0) }
+            item(.days, String(localized: "Days")) { DaysIcon(selected: $0) }
             // The selected tab's glyph fills in.
-            item(.send, "Send") { GlyphView(glyph: $0 ? .sendFilled : .send, color: $0 ? .jOnChromeOn : .ink400) }
-            item(.settings, "Settings") { SlidersIcon(color: $0 ? .jOnChromeOn : .ink400, knob: $0 ? .jChromeOn : .jChrome) }
+            item(.send, String(localized: "Send")) { GlyphView(glyph: $0 ? .sendFilled : .send, color: $0 ? .jOnChromeOn : .ink400) }
+            item(.settings, String(localized: "Settings")) { SlidersIcon(color: $0 ? .jOnChromeOn : .ink400, knob: $0 ? .jChromeOn : .jChrome) }
         }
         .background {
             // One capsule that follows the selected tab, so it slides
@@ -358,7 +358,7 @@ struct RecordButton: View {
         }
         .buttonStyle(PressStyle())
         .sensoryFeedback(.impact(weight: .medium), trigger: starting) { _, now in now }
-        .accessibilityLabel(live != nil ? "Recording. Open it" : "Record")
+        .accessibilityLabel(live != nil ? String(localized: "Recording. Open it") : String(localized: "Record"))
         .alert("Couldn't record", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(failure ?? "") }

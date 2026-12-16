@@ -475,12 +475,12 @@ final class TranscriptBodyView: UIView, UITextViewDelegate, UIGestureRecognizerD
         }
         guard let first = picked.first, let last = picked.last else { return UIMenu(children: suggestedActions) }
         let several = picked.count > 1
-        let copyWithTimes = UIAction(title: several ? "Copy with times" : "Copy with time", image: UIImage(systemName: "clock")) { [weak self] _ in
+        let copyWithTimes = UIAction(title: several ? String(localized: "Copy with times") : String(localized: "Copy with time"), image: UIImage(systemName: "clock")) { [weak self] _ in
             guard let self else { return }
             UIPasteboard.general.string = picked.map { "[\(Format.clock(self.paragraphs[$0.0].start))] \($0.1)" }
                 .joined(separator: "\n\n")
         }
-        let highlight = UIAction(title: "Highlight", image: UIImage(systemName: "highlighter")) { [weak self] _ in
+        let highlight = UIAction(title: String(localized: "Highlight"), image: UIImage(systemName: "highlighter")) { [weak self] _ in
             guard let self else { return }
             self.handlers?.highlight(self.paragraphs[first.0].id, self.paragraphs[last.0].id)
             textView.selectedRange = NSRange(location: range.location, length: 0)

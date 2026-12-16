@@ -22,17 +22,17 @@ struct PlacesSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                CircleIconButton(glyph: .close, label: "Close", fill: .jSheetFill) { decline() }
+                CircleIconButton(glyph: .close, label: String(localized: "Close"), fill: .jSheetFill) { decline() }
             }
             .padding(.top, 12)
 
             point(icon: AnyView(GlyphView(glyph: .pin, color: .jText).frame(width: 16, height: 16)),
-                  title: "Where each one was said",
-                  text: "Every recording keeps its place, and so does a paragraph said somewhere new. Places stay on this iPhone; they go with a recording only when you add them.")
+                  title: String(localized: "Where each one was said"),
+                  text: String(localized: "Every recording keeps its place, and so does a paragraph said somewhere new. Places stay on this iPhone; they go with a recording only when you add them."))
                 .padding(.top, 22)
             point(icon: AnyView(Image(systemName: "waveform").font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.jLive)),
-                  title: "Text as you record",
-                  text: "While your watch records, jotto keeps running on this iPhone, so each part turns into text as it arrives and the recording is ready moments after you stop.")
+                  title: String(localized: "Text as you record"),
+                  text: String(localized: "While your watch records, jotto keeps running on this iPhone, so each part turns into text as it arrives and the recording is ready moments after you stop."))
                 .padding(.top, 18)
 
             VStack(alignment: .leading, spacing: 6) {
@@ -143,7 +143,7 @@ struct PlacesCard: View {
                 .padding(-8)
                 .accessibilityLabel("Close")
             }
-            Text("\(waitedTitle ?? "Your last recording") waited until you opened jotto. With Location on, your watch's recordings turn into text while you record.")
+            Text("\(waitedTitle ?? String(localized: "Your last recording")) waited until you opened jotto. With Location on, your watch's recordings turn into text while you record.")
                 .font(.scaled(14, .regular, relativeTo: .subheadline))
                 .lineSpacing(3)
                 .foregroundStyle(Color.jText2)
@@ -181,7 +181,7 @@ struct PlacesPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                PageHeader(title: "Location", detail: "Where each recording was made, and text while you record.") { dismiss() }
+                PageHeader(title: String(localized: "Location"), detail: String(localized: "Where each recording was made, and text while you record.")) { dismiss() }
 
                 VStack(spacing: 0) {
                     Toggle(isOn: Binding(
@@ -207,7 +207,7 @@ struct PlacesPage: View {
                     if places.isOn || places.isDenied {
                         Rectangle().fill(Color.jHairline).frame(height: 1).padding(.leading, 16)
                         Link(destination: Self.settings) {
-                            CardRow("Allowed", value: places.permissionLabel, accessory: .outside, warns: warns)
+                            CardRow(String(localized: "Allowed"), value: places.permissionLabel, accessory: .outside, warns: warns)
                         }
                         .buttonStyle(.plain)
                     }
@@ -220,14 +220,14 @@ struct PlacesPage: View {
                 .padding(.top, 24)
                 .animation(.easeOut(duration: 0.2), value: places.isOn)
 
-                CardSectionTitle("What it does").padding(.top, 28)
+                CardSectionTitle(String(localized: "What it does")).padding(.top, 28)
                 VStack(alignment: .leading, spacing: 18) {
                     benefit(icon: AnyView(GlyphView(glyph: .pin, color: .jText).frame(width: 16, height: 16)),
-                            title: "Every recording keeps its place",
-                            text: "Like \u{201C}Mission District\u{201D} on Days and on the transcript.")
+                            title: String(localized: "Every recording keeps its place"),
+                            text: String(localized: "Like \u{201C}Mission District\u{201D} on Days and on the transcript."))
                     benefit(icon: AnyView(Image(systemName: "text.alignleft").font(.system(size: 14, weight: .medium)).foregroundStyle(Color.jText)),
-                            title: "Text while you record",
-                            text: "Your watch's recordings are written down before you open jotto.")
+                            title: String(localized: "Text while you record"),
+                            text: String(localized: "Your watch's recordings are written down before you open jotto."))
                 }
                 .padding(.horizontal, 4)
 
@@ -235,9 +235,9 @@ struct PlacesPage: View {
                     Text("Your location")
                         .font(.scaled(13, .medium, relativeTo: .footnote))
                         .foregroundStyle(Color.jText2)
-                    fact("clock", "Only while recording and transcribing")
-                    fact("scope", "Low accuracy: the area, not the address")
-                    fact("iphone", "Places stay on this iPhone")
+                    fact("clock", String(localized: "Only while recording and transcribing"))
+                    fact("scope", String(localized: "Low accuracy: the area, not the address"))
+                    fact("iphone", String(localized: "Places stay on this iPhone"))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(16)
@@ -281,14 +281,14 @@ struct PlacesPage: View {
     /// The one thing to fix, if any, and the button that goes there.
     private var note: Note? {
         if places.isDenied, places.wantsPlaces {
-            return Note(text: "Location is off for jotto in Settings, so recordings don't keep a place.", action: "Open Settings")
+            return Note(text: String(localized: "Location is off for jotto in Settings, so recordings don't keep a place."), action: String(localized: "Open Settings"))
         }
         guard places.isOn else { return nil }
         if places.permission == .authorizedWhenInUse {
-            return Note(text: "jotto stays running so it's ready when your watch records, and iOS shows the location arrow. Choose Always to use location only while you record.", action: "Change to Always")
+            return Note(text: String(localized: "jotto stays running so it's ready when your watch records, and iOS shows the location arrow. Choose Always to use location only while you record."), action: String(localized: "Change to Always"))
         }
         if !places.isPrecise {
-            return Note(text: "Precise Location is off for jotto, so places are only roughly right.", action: "Open Settings")
+            return Note(text: String(localized: "Precise Location is off for jotto, so places are only roughly right."), action: String(localized: "Open Settings"))
         }
         return nil
     }

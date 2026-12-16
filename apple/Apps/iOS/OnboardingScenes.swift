@@ -100,7 +100,7 @@ private struct PromptArt: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ArtTag(text: "iOS will ask")
+            ArtTag(text: String(localized: "iOS will ask"))
             card
         }
     }
@@ -193,8 +193,13 @@ struct WelcomeScene: View {
     @State private var stage = Stage.rest
     @State private var words = 0
 
-    private static let sentence = "Book the table for Saturday at eight, and ask Sam to bring the cake."
-        .split(separator: " ").map(String.init)
+    private static let sentence: [String] = {
+        let text = String(localized: "Book the table for Saturday at eight, and ask Sam to bring the cake.")
+        if !text.contains(" ") { return text.map(String.init) }
+        return text.split(separator: " ").enumerated().map { index, word in
+            index == 0 ? String(word) : " " + word
+        }
+    }()
 
     private var active: Bool { shown && !reduceMotion }
     private var now: Stage { reduceMotion ? .written : stage }
@@ -286,7 +291,7 @@ struct WelcomeScene: View {
         let shownWords = now == .written ? Self.sentence.count : words
         var text = AttributedString()
         for (i, word) in Self.sentence.enumerated() {
-            var piece = AttributedString(i == 0 ? word : " " + word)
+            var piece = AttributedString(word)
             piece.foregroundColor = i < shownWords ? OnboardingColor.noticeText : .clear
             text += piece
         }
@@ -417,12 +422,12 @@ struct WatchScene: View {
         case .installed, .unknown: EmptyView()
         case .notInstalled:
             VStack(alignment: .leading, spacing: 8) {
-                ArtTag(text: "In the Watch app")
+                ArtTag(text: String(localized: "In the Watch app"))
                 installRow
             }
         case .noWatch:
             VStack(alignment: .leading, spacing: 8) {
-                ArtTag(text: "In jotto, on this iPhone")
+                ArtTag(text: String(localized: "In jotto, on this iPhone"))
                 phoneRow
             }
         }
@@ -504,9 +509,9 @@ struct WatchScene: View {
 
     private var phoneDetail: String {
         switch phone {
-        case 1: "Recording · 0:0\(seconds)"
-        case 2: "Saved · 0:0\(seconds)"
-        default: "No Apple Watch paired"
+        case 1: String(localized: "Recording · 0:0\(seconds)")
+        case 2: String(localized: "Saved · 0:0\(seconds)")
+        default: String(localized: "No Apple Watch paired")
         }
     }
 
@@ -701,7 +706,7 @@ private struct FrontWatch: View {
                 .foregroundStyle(Color.ink50)
                 .fixedSize()
                 .position(x: 201, y: 251)
-            Text(today == 0 ? "Nothing yet today" : "\(today) today · \(today) min")
+            Text(today == 0 ? String(localized: "Nothing yet today") : String(localized: "\(today) today · \(today) min"))
                 .font(.system(size: 10, weight: .medium).monospacedDigit())
                 .foregroundStyle(Color.ink500)
                 .contentTransition(.numericText())
@@ -715,7 +720,7 @@ private struct FrontWatch: View {
         ZStack(alignment: .topLeading) {
             HStack(spacing: 4) {
                 Circle().fill(Color.jLive).frame(width: 6, height: 6)
-                Text("Recording")
+                Text(String(localized: "recording.inProgress", defaultValue: "Recording"))
             }
             .font(.system(size: 12, weight: .semibold))
             .foregroundStyle(Color.jLive)
@@ -763,7 +768,7 @@ private struct FrontWatch: View {
             }
             .frame(width: 160)
             .position(x: 201, y: 230)
-            Text(holding ? "Let go to keep recording" : "Hold the dot to stop")
+            Text(holding ? String(localized: "Let go to keep recording") : String(localized: "Hold the dot to stop"))
                 .font(.system(size: 10, weight: holding ? .semibold : .medium))
                 .foregroundStyle(holding ? Color.ink50 : Color.ink500)
                 .fixedSize()
@@ -927,8 +932,8 @@ struct LockScene: View {
                 .frame(height: 110)
                 .frame(maxHeight: .infinity, alignment: .bottom)
 
-            PromptArt(title: "“jotto” Would Like to Send You Notifications",
-                      buttons: ["Don’t Allow", "Allow"], finger: finger)
+            PromptArt(title: String(localized: "“jotto” Would Like to Send You Notifications"),
+                      buttons: [String(localized: "Don’t Allow"), String(localized: "Allow")], finger: finger)
                 .prompt(promptIn)
                 .padding(.top, 104)
         }
@@ -980,7 +985,7 @@ struct LockScene: View {
             if asks {
                 withAnimation(.spring(duration: 0.4, bounce: 0.2)) { promptIn = true }
                 guard await wait(0.8) else { return }
-                guard await press($finger, "Allow") else { return }
+                guard await press($finger, String(localized: "Allow")) else { return }
                 lift($finger)
                 withAnimation(.easeOut(duration: 0.22)) { promptIn = false }
                 guard await wait(0.45) else { return }
@@ -1065,12 +1070,12 @@ struct PlacesScene: View {
                 .animation(motion, value: page)
 
             ZStack {
-                PromptArt(title: "Allow “jotto” to use your location?",
-                          buttons: ["Allow Once", "Allow While Using App", "Don’t Allow"],
+                PromptArt(title: String(localized: "Allow “jotto” to use your location?"),
+                          buttons: [String(localized: "Allow Once"), String(localized: "Allow While Using App"), String(localized: "Don’t Allow")],
                           stacked: true, finger: finger)
                     .prompt(firstPrompt)
-                PromptArt(title: "Allow “jotto” to also use your location even when you are not using the app?",
-                          buttons: ["Keep Only While Using", "Change to Always Allow"],
+                PromptArt(title: String(localized: "Allow “jotto” to also use your location even when you are not using the app?"),
+                          buttons: [String(localized: "Keep Only While Using"), String(localized: "Change to Always Allow")],
                           stacked: true, finger: finger)
                     .prompt(secondPrompt)
             }
@@ -1166,13 +1171,13 @@ struct PlacesScene: View {
                     prompting = true
                 }
                 guard await wait(0.6) else { return }
-                guard await press($finger, "Allow While Using App") else { return }
+                guard await press($finger, String(localized: "Allow While Using App")) else { return }
                 lift($finger, away: false)
                 withAnimation(.easeOut(duration: 0.2)) { firstPrompt = false }
                 guard await wait(0.3) else { return }
                 withAnimation(.spring(duration: 0.4, bounce: 0.2)) { secondPrompt = true }
                 guard await wait(0.7) else { return }
-                guard await press($finger, "Change to Always Allow") else { return }
+                guard await press($finger, String(localized: "Change to Always Allow")) else { return }
                 lift($finger)
                 withAnimation(.easeOut(duration: 0.2)) {
                     secondPrompt = false

@@ -86,7 +86,7 @@ struct DayPicker: View {
                     .foregroundStyle(Color.jText)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                CircleIconButton(glyph: .close, label: "Close", fill: .jSheetFill) { closeDrawer?() }
+                CircleIconButton(glyph: .close, label: String(localized: "Close"), fill: .jSheetFill) { closeDrawer?() }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 10)
@@ -196,7 +196,7 @@ struct DayPicker: View {
         .buttonStyle(.plain)
         .disabled(future)
         .accessibilityLabel(date.formatted(date: .complete, time: .omitted))
-        .accessibilityValue(hasRecordings ? "Has recordings" : "")
+        .accessibilityValue(hasRecordings ? String(localized: "Has recordings") : "")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

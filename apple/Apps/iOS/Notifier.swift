@@ -48,7 +48,7 @@ final class Notifier: NSObject {
         guard Date.now.timeIntervalSince(ended) < Self.freshFor else { return }
 
         let content = UNMutableNotificationContent()
-        content.title = r.title ?? "Recording ready"
+        content.title = r.title ?? String(localized: "Recording ready")
         content.subtitle = "\(Format.time(r.startedAt)) · \(Format.length(ended.timeIntervalSince(r.startedAt)))"
         content.body = Self.overview(r)
         content.sound = .default
@@ -67,9 +67,9 @@ final class Notifier: NSObject {
         store.update(id, startedAt: r.startedAt) { $0.askedToOpenAt = .now }
 
         let content = UNMutableNotificationContent()
-        content.title = "Recording saved"
+        content.title = String(localized: "Recording saved")
         content.subtitle = "\(Format.time(r.startedAt)) · \(Format.length(ended.timeIntervalSince(r.startedAt)))"
-        content.body = "Open jotto to transcribe it. It keeps going if you lock your iPhone."
+        content.body = String(localized: "Open jotto to transcribe it. It keeps going if you lock your iPhone.")
         content.sound = .default
         post(content, id: id)
         PhoneLog.shared.note("asked_to_open", id)
@@ -90,7 +90,7 @@ final class Notifier: NSObject {
         if let summary = r.summary, !summary.isEmpty { return summary }
         let said = LocalStore.transcript(r).filter { $0.backchannel != true }.map { $0.clean ?? $0.text }
         let text = said.joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return "Nothing clear enough to write down. Check the language in Settings." }
+        guard !text.isEmpty else { return String(localized: "Nothing clear enough to write down. Check the language in Settings.") }
         return text.count > 160 ? String(text.prefix(160)) + "…" : text
     }
 }

@@ -5,10 +5,10 @@ import Foundation
 enum Format {
     static func length(_ seconds: TimeInterval) -> String {
         let minutes = max(0, Int((seconds / 60).rounded()))
-        if minutes < 1 { return "\(max(0, Int(seconds))) s" }
-        if minutes < 60 { return "\(minutes) min" }
+        if minutes < 1 { return String(localized: "\(max(0, Int(seconds))) s") }
+        if minutes < 60 { return String(localized: "\(minutes) min") }
         let h = minutes / 60, m = minutes % 60
-        return m == 0 ? "\(h) h" : "\(h) h \(m) min"
+        return m == 0 ? String(localized: "\(h) h") : String(localized: "\(h) h \(m) min")
     }
 
     /// Running clock for timers: "4:07", "1:02:03".
@@ -34,22 +34,33 @@ enum Format {
         date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
     }
 
-    static func plural(_ n: Int, _ word: String) -> String {
-        "\(n) \(word)\(n == 1 ? "" : "s")"
+    enum Unit { case recording, part, day, time, mark, highlight, speaker, match }
+
+    static func plural(_ n: Int, _ unit: Unit) -> String {
+        switch unit {
+        case .recording: String(localized: "\(n) recordings")
+        case .part: String(localized: "\(n) parts")
+        case .day: String(localized: "\(n) days")
+        case .time: String(localized: "\(n) times")
+        case .mark: String(localized: "\(n) marks")
+        case .highlight: String(localized: "\(n) highlights")
+        case .speaker: String(localized: "\(n) speakers")
+        case .match: String(localized: "\(n) matches")
+        }
     }
 
     /// A title for a recording jotto hasn't named yet.
     static func provisionalTitle(_ date: Date) -> String {
         switch Calendar.current.component(.hour, from: date) {
-        case 5..<12: "Morning recording"
-        case 12..<17: "Afternoon recording"
-        case 17..<22: "Evening recording"
-        default: "Night recording"
+        case 5..<12: String(localized: "Morning recording")
+        case 12..<17: String(localized: "Afternoon recording")
+        case 17..<22: String(localized: "Evening recording")
+        default: String(localized: "Night recording")
         }
     }
 
     static func speaker(_ label: String?) -> String {
-        guard let label, let n = Int(label) else { return "Speaker" }
-        return "Speaker \(n + 1)"
+        guard let label, let n = Int(label) else { return String(localized: "Speaker") }
+        return String(localized: "Speaker \(n + 1)")
     }
 }

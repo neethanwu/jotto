@@ -109,10 +109,10 @@ final class PlaceTracker: NSObject {
 
     var permissionLabel: String {
         switch permission {
-        case .authorizedAlways: "Always"
-        case .authorizedWhenInUse: "While Using"
-        case .denied, .restricted: "Not allowed"
-        default: "Not asked"
+        case .authorizedAlways: String(localized: "Always")
+        case .authorizedWhenInUse: String(localized: "While Using")
+        case .denied, .restricted: String(localized: "Not allowed")
+        default: String(localized: "Not asked")
         }
     }
 

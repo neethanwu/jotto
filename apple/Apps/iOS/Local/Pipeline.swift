@@ -658,8 +658,8 @@ final class Pipeline {
         let waiting = store.recordings.values.filter { r in r.segments.values.contains { $0.phrases == nil && $0.failed == nil } }
         let title = waiting.count == 1
             ? (waiting[0].title ?? Format.provisionalTitle(waiting[0].startedAt))
-            : "\(waiting.count) recordings"
-        return (title, "Transcribing · \(done) of \(Format.plural(total, "part"))")
+            : String(localized: "\(waiting.count) recordings")
+        return (title, String(localized: "Transcribing · \(done) of \(Format.plural(total, .part))"))
     }
 
     /// Recordings from the watch build that wrote slowed audio (see
@@ -760,10 +760,10 @@ final class Pipeline {
         let models = SpeechModels.shared
         let wanted = AppConfig.shared.languages
         await models.refresh()
-        if wanted.contains(where: { !models.isInstalled($0) }) { waiting = "Getting the speech model ready" }
+        if wanted.contains(where: { !models.isInstalled($0) }) { waiting = String(localized: "Getting the speech model ready") }
         await models.ensure(wanted)
         modelsStuck = wanted.contains(where: models.failed.contains)
-        waiting = modelsStuck ? "Couldn't get the speech model" : nil
+        waiting = modelsStuck ? String(localized: "Couldn't get the speech model") : nil
     }
 
     /// Try again, from the transcript: ask for the speech models afresh.

@@ -60,7 +60,7 @@ struct FaceView: View {
                 Circle().stroke(orange, lineWidth: 2).padding(9).widgetAccentable()
             }
         }
-        .accessibilityLabel(since == nil ? "Record with jotto" : "jotto is recording")
+        .accessibilityLabel(since == nil ? String(localized: "Record with jotto") : String(localized: "jotto is recording"))
     }
 
     private var corner: some View {
@@ -79,7 +79,7 @@ struct FaceView: View {
             if let since {
                 HStack(spacing: 5) {
                     Circle().fill(orange).frame(width: 7, height: 7).widgetAccentable()
-                    Text("Recording").font(.system(size: 15, weight: .semibold)).foregroundStyle(orange).widgetAccentable()
+                    Text(String(localized: "recording.inProgress", defaultValue: "Recording")).font(.system(size: 15, weight: .semibold)).foregroundStyle(orange).widgetAccentable()
                     Spacer(minLength: 4)
                     Text(since, style: .timer).font(.system(size: 15, weight: .medium).monospacedDigit())
                         .multilineTextAlignment(.trailing)
@@ -100,7 +100,7 @@ struct FaceView: View {
 
     private var inline: some View {
         if let since {
-            Text("● Recording ") + Text(since, style: .timer)
+            Text("● Recording \(Text(since, style: .timer))")
         } else {
             Text("jotto · \(WatchFace.todayLine(entry.state))")
         }

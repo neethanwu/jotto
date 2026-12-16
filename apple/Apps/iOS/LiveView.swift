@@ -32,11 +32,11 @@ struct LiveView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                CircleIconButton(glyph: .down, label: "Close", fill: .ink900, color: .ink50) { dismiss() }
+                CircleIconButton(glyph: .down, label: String(localized: "Close"), fill: .ink900, color: .ink50) { dismiss() }
                 Spacer()
                 // Which one is listening: the record button starts on the
                 // watch when jotto is open there, otherwise on this iPhone.
-                Label(onPhone ? "On this iPhone" : "On your watch", systemImage: onPhone ? "iphone" : "applewatch")
+                Label(onPhone ? String(localized: "On this iPhone") : String(localized: "On your watch"), systemImage: onPhone ? "iphone" : "applewatch")
                     .labelStyle(WhereLabelStyle())
                     .font(.scaled(13, .medium, relativeTo: .footnote))
                     .foregroundStyle(Color.ink400)
@@ -65,8 +65,8 @@ struct LiveView: View {
 
             if let startedAt {
                 HStack(spacing: 10) {
-                    LivePill(label: "Mark", glyph: .star, accent: justMarked) { mark(startedAt) }
-                    LivePill(label: sectionOpen ? "End section" : "Section", glyph: .brackets, accent: sectionOpen) {
+                    LivePill(label: String(localized: "Mark"), glyph: .star, accent: justMarked) { mark(startedAt) }
+                    LivePill(label: sectionOpen ? String(localized: "End section") : String(localized: "Section"), glyph: .brackets, accent: sectionOpen) {
                         pipeline.toggleSection(id, startedAt: startedAt)
                     }
                 }
@@ -148,15 +148,20 @@ struct LiveView: View {
     }
 
     private func metaLine(_ startedAt: Date, now: Date) -> String {
-        if holding { return "Keep holding to stop · let go to keep recording" }
-        if onPhone, PhoneRecorder.shared.interrupted { return "Paused while the microphone is in use · carries on after" }
+        if holding { return String(localized: "Keep holding to stop · let go to keep recording") }
+        if onPhone, PhoneRecorder.shared.interrupted { return String(localized: "Paused while the microphone is in use · carries on after") }
         if let asked = stopAskedAt {
-            return now.timeIntervalSince(asked) < 10 ? "Stopping on your watch" : "Couldn't reach your watch. Stop it on your wrist"
+            return now.timeIntervalSince(asked) < 10 ? String(localized: "Stopping on your watch") : String(localized: "Couldn't reach your watch. Stop it on your wrist")
         }
         let count = highlightCount
-        if sectionOpen { return count == 0 ? "Section open" : "Section open · \(Format.plural(count, "mark"))" }
-        let lead = count == 0 ? "Since \(Format.time(startedAt))" : Format.plural(count, "mark")
-        return "\(lead) · hold the dot to stop"
+        if sectionOpen {
+            return count == 0
+                ? String(localized: "Section open")
+                : String(localized: "Section open · \(Format.plural(count, .mark))")
+        }
+        return count == 0
+            ? String(localized: "Since \(Format.time(startedAt)) · hold the dot to stop")
+            : String(localized: "\(Format.plural(count, .mark)) · hold the dot to stop")
     }
 
     private var lines: [String] {
@@ -179,7 +184,7 @@ struct LiveView: View {
             }
             TimelineView(.periodic(from: .now, by: 0.5)) { context in
                 let blink = reduceMotion || Int(context.date.timeIntervalSinceReferenceDate * 2) % 2 == 0
-                (Text(lines.last.map(tail) ?? "Listening. Text arrives about a minute behind")
+                (Text(lines.last.map(tail) ?? String(localized: "Listening. Text arrives about a minute behind"))
                     .foregroundStyle(lines.isEmpty ? Color.ink500 : Color.ink50)
                     + Text("▍").foregroundStyle(Color.jLive.opacity(blink ? 1 : 0)))
                     .font(.caption22)
@@ -418,7 +423,7 @@ private struct HoldToStopDot: View {
             .sensoryFeedback(.impact(weight: .light), trigger: holding) { _, now in now }
             .sensoryFeedback(.success, trigger: stops)
             .accessibilityElement()
-            .accessibilityLabel("Recording")
+            .accessibilityLabel(String(localized: "recording.inProgress", defaultValue: "Recording"))
             .accessibilityHint("Hold for a second to stop")
             .accessibilityAction(named: "Stop recording") { onStop() }
     }

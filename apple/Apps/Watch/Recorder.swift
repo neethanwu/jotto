@@ -383,8 +383,8 @@ final class Recorder {
 
     private func notifyPaused() {
         let content = UNMutableNotificationContent()
-        content.title = "Recording paused"
-        content.body = "Tap to keep recording."
+        content.title = String(localized: "Recording paused")
+        content.body = String(localized: "Tap to keep recording.")
         content.sound = .default
         content.interruptionLevel = .timeSensitive
         let request = UNNotificationRequest(identifier: Self.pausedNotice, content: content, trigger: nil)

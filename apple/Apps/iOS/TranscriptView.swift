@@ -185,7 +185,7 @@ struct TranscriptView: View {
             Button("Cancel", role: .cancel) {}
             Button("Delete", role: .destructive) { Task { await delete() } }
         } message: {
-            Text(DeleteCopy.message(detail.map { title($0) } ?? "This recording"))
+            Text(DeleteCopy.message(detail.map { title($0) } ?? String(localized: "This recording")))
         }
         .task(id: polls) { await poll() }
         .sheet(isPresented: $pickingLanguages) { LanguageView() }
@@ -234,7 +234,7 @@ struct TranscriptView: View {
 
     private var browsingBar: some View {
         HStack(spacing: 10) {
-            CircleIconButton(glyph: .back, label: "Back") { dismiss() }
+            CircleIconButton(glyph: .back, label: String(localized: "Back")) { dismiss() }
             Spacer()
             Menu {
                 Button { renameRequests += 1 } label: { Label { Text("Rename") } icon: { Glyph.pen.image() } }
@@ -267,7 +267,8 @@ struct TranscriptView: View {
                                 Pipeline.shared.redo(id, language: LocalRecording.mixed)
                                 polls += 1
                             } label: {
-                                let title = "Mixed: " + AppConfig.shared.languages.map(LanguageView.shortName).joined(separator: " + ")
+                                let languages = AppConfig.shared.languages.map(LanguageView.shortName).joined(separator: " + ")
+                                let title = String(localized: "Mixed: \(languages)")
                                 if detail?.language == LocalRecording.mixed {
                                     Label(title, systemImage: "checkmark")
                                 } else {
@@ -286,7 +287,7 @@ struct TranscriptView: View {
             .accessibilityLabel("More")
             // The same circle as Back and More: the player's play button is
             // this screen's one inverted control.
-            CircleIconButton(glyph: .sendFilled, label: "Send") { sharing = true }
+            CircleIconButton(glyph: .sendFilled, label: String(localized: "Send")) { sharing = true }
                 .disabled(detail == nil)
         }
         .padding(.horizontal, 20)
@@ -313,7 +314,7 @@ struct TranscriptView: View {
                     Button { titleFocused = true } label: {
                         HStack(spacing: 6) {
                             GlyphView(glyph: .pen, color: .jText3).frame(width: 14, height: 14)
-                            Text(detail.title == nil ? "jotto names it once there is enough to go on" : "Title by jotto · tap to rename")
+                            Text(detail.title == nil ? String(localized: "jotto names it once there is enough to go on") : String(localized: "Title by jotto · tap to rename"))
                         }
                         .font(.metaSmall)
                         .foregroundStyle(Color.jText3)
@@ -389,7 +390,7 @@ struct TranscriptView: View {
             }
             // Clear of the date and place above, which read as one block.
             .padding(.top, 14)
-            .accessibilityHint(renaming ? "" : "Rename")
+            .accessibilityHint(renaming ? "" : String(localized: "Rename"))
     }
 
     @ViewBuilder
@@ -550,17 +551,21 @@ struct TranscriptView: View {
         let marked = detail.highlights?.count ?? 0
         return VStack(spacing: 0) {
             HStack(spacing: 20) {
-                tabButton("Formatted", selected: tab == .clean) { go(to: .clean) }
-                tabButton("Original", selected: tab == .original) { go(to: .original) }
+                tabButton(String(localized: "Formatted"), selected: tab == .clean) { go(to: .clean) }
+                tabButton(String(localized: "Original"), selected: tab == .original) { go(to: .original) }
                 if marked > 0 {
-                    tabButton("Highlights", count: marked, selected: tab == .highlights) { go(to: .highlights) }
+                    tabButton(String(localized: "Highlights"), count: marked, selected: tab == .highlights) { go(to: .highlights) }
                 }
                 Spacer(minLength: 8)
                 if fillers > 0 {
                     // Only when it fits on one line beside the tabs.
                     ViewThatFits(in: .horizontal) {
-                        Text("\(fillers) \(fillers == 1 ? "filler" : "fillers") gone").lineLimit(1)
-                        Text("−\(fillers) \(fillers == 1 ? "filler" : "fillers")").lineLimit(1)
+                        Text(fillers == 1
+                             ? String(localized: "\(fillers) filler gone")
+                             : String(localized: "\(fillers) fillers gone")).lineLimit(1)
+                        Text(fillers == 1
+                             ? String(localized: "−\(fillers) filler")
+                             : String(localized: "−\(fillers) fillers")).lineLimit(1)
                         Color.clear.frame(width: 0, height: 0)
                     }
                     .font(.metaSmall)
@@ -602,20 +607,20 @@ struct TranscriptView: View {
         let tidying = detail.status == "ready" ? detail.tidying : nil
         let working = detail.status == "processing" || tidying != nil
         let note: String? = if let tidying {
-            "Formatting · \(tidying.done) of \(tidying.total)"
+            String(localized: "Formatting · \(tidying.done) of \(tidying.total)")
         } else { switch detail.status {
-        case "recording": "Still recording. Text arrives about a minute behind"
+        case "recording": String(localized: "Still recording. Text arrives about a minute behind")
         case "processing":
             if let waiting = Pipeline.shared.waiting, heard < (detail.segmentCount ?? 1) {
                 waiting
             } else if let total = detail.segmentCount, total > 0 {
-                heard >= total ? "Cleaning up" : "Transcribing · \(heard) of \(total) parts"
-            } else { "Transcribing" }
+                heard >= total ? String(localized: "Cleaning up") : String(localized: "Transcribing · \(heard) of \(total) parts")
+            } else { String(localized: "Transcribing") }
         default:
             if failed > 0 {
-                "\(Format.plural(failed, "part")) couldn't be transcribed"
+                String(localized: "\(Format.plural(failed, .part)) couldn't be transcribed")
             } else if (detail.missingSegments ?? 0) > 0 {
-                "\(Format.plural(detail.missingSegments ?? 0, "part")) never reached your iPhone, so there are gaps"
+                String(localized: "\(Format.plural(detail.missingSegments ?? 0, .part)) never reached your iPhone, so there are gaps")
             } else { nil }
         } }
         if let note {
@@ -868,8 +873,8 @@ struct TranscriptView: View {
             HStack(spacing: 8) {
                 HighlightChip(highlight: h)
                 Text(h.isSection
-                     ? "Section · \(Format.length(h.end - h.start))"
-                     : "Moment · \(Format.clock(h.start)) – \(Format.clock(h.end))")
+                     ? String(localized: "Section · \(Format.length(h.end - h.start))")
+                     : String(localized: "Moment · \(Format.clock(h.start)) – \(Format.clock(h.end))"))
                     .font(.metaSmall)
                     .foregroundStyle(Color.jText3)
             }
@@ -1039,7 +1044,7 @@ struct TranscriptView: View {
         if let end = detail.endedAt { parts.append(Format.length(end.timeIntervalSince(detail.startedAt))) }
         if let language = detail.language { parts.append(LanguageView.shortName(language)) }
         let speakers = Set(detail.blocks.compactMap(\.speaker)).count
-        if speakers > 1 { parts.append(Format.plural(speakers, "speaker")) }
+        if speakers > 1 { parts.append(Format.plural(speakers, .speaker)) }
         return parts.joined(separator: " · ")
     }
 
@@ -1152,8 +1157,8 @@ struct HighlightChip: View {
         .fixedSize()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(highlight.isSection
-                            ? "Section from \(Format.clock(highlight.start)) to \(Format.clock(highlight.end))"
-                            : "Moment at \(Format.clock(highlight.at))")
+                            ? String(localized: "Section from \(Format.clock(highlight.start)) to \(Format.clock(highlight.end))")
+                            : String(localized: "Moment at \(Format.clock(highlight.at))"))
     }
 }
 
@@ -1179,7 +1184,7 @@ struct PlayerBar: View {
             .buttonStyle(.plain)
             .disabled(player.availability != .ready)
             .opacity(player.availability == .ready ? 1 : 0.4)
-            .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
+            .accessibilityLabel(player.isPlaying ? String(localized: "Pause") : String(localized: "Play"))
 
             switch player.availability {
             case .ready:
@@ -1204,7 +1209,7 @@ struct PlayerBar: View {
                 }
                 .sensoryFeedback(.selection, trigger: player.rate)
             case .loading:
-                Text(hasAudio ? "Loading audio" : "No audio yet")
+                Text(hasAudio ? String(localized: "Loading audio") : String(localized: "No audio yet"))
                     .font(.metaSmall).foregroundStyle(Color.jText3)
                 Spacer()
             case let .unavailable(reason):

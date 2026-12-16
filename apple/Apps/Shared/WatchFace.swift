@@ -44,9 +44,12 @@ enum WatchFace {
 
     /// "4 today · 3 h 18", or "Nothing yet today".
     static func todayLine(_ s: State) -> String {
-        guard s.todayCount > 0 else { return "Nothing yet today" }
+        guard s.todayCount > 0 else { return String(localized: "Nothing yet today") }
         let minutes = Int(s.todaySeconds / 60)
-        let length = minutes < 60 ? "\(minutes) min" : "\(minutes / 60) h \(String(format: "%02d", minutes % 60))"
-        return "\(s.todayCount) today · \(length)"
+        if minutes < 60 {
+            return String(localized: "\(s.todayCount) today · \(minutes) min")
+        }
+        let remainder = String(format: "%02d", minutes % 60)
+        return String(localized: "\(s.todayCount) today · \(minutes / 60) h \(remainder)")
     }
 }

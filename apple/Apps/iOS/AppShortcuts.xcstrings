@@ -1,0 +1,113 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Get my latest ${applicationName} transcript": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Get my latest ${applicationName} transcript"
+            ]
+          }
+        },
+        "zh-Hans": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "获取我最新的${applicationName}转写文本"
+            ]
+          }
+        }
+      }
+    },
+    "Get today's ${applicationName} transcripts": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Get today's ${applicationName} transcripts"
+            ]
+          }
+        },
+        "zh-Hans": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "获取今天的${applicationName}转写文本"
+            ]
+          }
+        }
+      }
+    },
+    "Mark in ${applicationName}": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Mark in ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "在${applicationName}中标记"
+            ]
+          }
+        }
+      }
+    },
+    "Record with ${applicationName}": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Record with ${applicationName}",
+              "Start a ${applicationName} recording"
+            ]
+          }
+        },
+        "zh-Hans": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "用${applicationName}录音",
+              "开始${applicationName}录音"
+            ]
+          }
+        }
+      }
+    },
+    "Stop ${applicationName} recording": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Stop ${applicationName} recording"
+            ]
+          }
+        },
+        "zh-Hans": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "停止${applicationName}录音"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

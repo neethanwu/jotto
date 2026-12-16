@@ -178,40 +178,40 @@ struct OnboardingView: View {
     private var words: Words {
         switch page {
         case 0:
-            return Words(title: "You talk.\njotto writes it down.",
-                         body: "Record on your Apple Watch. A minute after each part, the words are on your iPhone, cleaned up.",
-                         primary: "Continue")
+            return Words(title: String(localized: "You talk.\njotto writes it down."),
+                         body: String(localized: "Record on your Apple Watch. A minute after each part, the words are on your iPhone, cleaned up."),
+                         primary: String(localized: "Continue"))
         case 1:
-            let title = "Recording happens\non your wrist."
+            let title = String(localized: "Recording happens\non your wrist.")
             switch watchApp {
             case .notInstalled:
                 return Words(title: title,
-                             body: "jotto records on your Apple Watch. Install it there first: in the Watch app on this iPhone, find jotto under Available Apps and tap Install.",
-                             primary: "Open the Watch app", secondary: "Later")
+                             body: String(localized: "jotto records on your Apple Watch. Install it there first: in the Watch app on this iPhone, find jotto under Available Apps and tap Install."),
+                             primary: String(localized: "Open the Watch app"), secondary: String(localized: "Later"))
             case .noWatch:
                 return Words(title: title,
-                             body: "jotto records on Apple Watch. Pair one and jotto is there to install from the Watch app. Until then, record on this iPhone with the dot at the bottom of Days.",
-                             primary: "Continue")
+                             body: String(localized: "jotto records on Apple Watch. Pair one and jotto is there to install from the Watch app. Until then, record on this iPhone with the dot at the bottom of Days."),
+                             primary: String(localized: "Continue"))
             case .installed, .unknown:
                 return Words(title: title,
-                             body: "Tap the dot to record, and hold it to stop. The first time, your watch asks for its microphone and to send you notices: allow both.",
-                             primary: "Continue")
+                             body: String(localized: "Tap the dot to record, and hold it to stop. The first time, your watch asks for its microphone and to send you notices: allow both."),
+                             primary: String(localized: "Continue"))
             }
         case 2:
-            let body = "Recordings turn into text while jotto is closed. A notice tells you when one is ready, with its title."
+            let body = String(localized: "Recordings turn into text while jotto is closed. A notice tells you when one is ready, with its title.")
             switch notifications {
             case .notDetermined:
-                return Words(title: "Know when\nit's written.", body: body, primary: "Allow notifications", secondary: "Not now")
+                return Words(title: String(localized: "Know when\nit's written."), body: body, primary: String(localized: "Allow notifications"), secondary: String(localized: "Not now"))
             case .denied:
-                return Words(title: "Know when\nit's written.", body: body, primary: "Allow in Settings", secondary: "Not now")
+                return Words(title: String(localized: "Know when\nit's written."), body: body, primary: String(localized: "Allow in Settings"), secondary: String(localized: "Not now"))
             default:
-                return Words(title: "Know when\nit's written.", body: body, primary: "Continue")
+                return Words(title: String(localized: "Know when\nit's written."), body: body, primary: String(localized: "Continue"))
             }
         default:
-            return Words(title: "Remember where\nyou said it.",
-                         body: "Each recording keeps where it was said, and your watch's recordings turn into text as you talk, even with this iPhone locked. Locations stay on this iPhone.",
-                         primary: places.isOn ? "Continue" : places.isDenied ? "Allow in Settings" : "Allow location",
-                         secondary: places.isOn ? nil : "Not now")
+            return Words(title: String(localized: "Remember where\nyou said it."),
+                         body: String(localized: "Each recording keeps where it was said, and your watch's recordings turn into text as you talk, even with this iPhone locked. Locations stay on this iPhone."),
+                         primary: places.isOn ? String(localized: "Continue") : places.isDenied ? String(localized: "Allow in Settings") : String(localized: "Allow location"),
+                         secondary: places.isOn ? nil : String(localized: "Not now"))
         }
     }
 
@@ -277,10 +277,10 @@ struct OnboardingView: View {
 
     private var watchStatusText: String {
         switch watchApp {
-        case .installed: "jotto is on your Apple Watch"
-        case .notInstalled: "Not on your Apple Watch yet"
-        case .noWatch: "No Apple Watch paired"
-        case .unknown: "Looking for your Apple Watch"
+        case .installed: String(localized: "jotto is on your Apple Watch")
+        case .notInstalled: String(localized: "Not on your Apple Watch yet")
+        case .noWatch: String(localized: "No Apple Watch paired")
+        case .unknown: String(localized: "Looking for your Apple Watch")
         }
     }
 

@@ -52,7 +52,7 @@ final class SpeechPack: NSObject {
     @ObservationIgnored private var samples: [(date: Date, fraction: Double)] = []
 
     static let name = "Qwen3-ASR"
-    static let sizeLabel = "950 MB"
+    static let sizeLabel = String(localized: "950 MB")
     static let megabytes = 950
 
     private struct File: Sendable {
@@ -309,8 +309,8 @@ final class SpeechPack: NSObject {
         PhoneLog.shared.note("pack_store_failed", "\(left ? "left partway; " : "")\(error.localizedDescription)")
         guard left, restarts < 3 else {
             state = .failed(reached
-                ? "The download stopped before it finished. Keep jotto open while it downloads."
-                : "Couldn't reach the App Store. Check the connection, then try again.")
+                ? String(localized: "The download stopped before it finished. Keep jotto open while it downloads.")
+                : String(localized: "Couldn't reach the App Store. Check the connection, then try again."))
             return
         }
         restarts += 1
@@ -476,7 +476,7 @@ final class SpeechPack: NSObject {
         written[path] = nil
         guard downloading, (error as? URLError)?.code != .cancelled else { return }
         session.getAllTasks { tasks in tasks.forEach { $0.cancel() } }
-        state = .failed("The download stopped. \(error.localizedDescription)")
+        state = .failed(String(localized: "The download stopped. \(error.localizedDescription)"))
         PhoneLog.shared.note("pack_failed", "\(path) \(error.localizedDescription)")
     }
 
@@ -503,7 +503,7 @@ final class SpeechPack: NSObject {
                 Pipeline.shared.languageChanged()
                 PhoneLog.shared.note("pack_ready")
             } catch {
-                state = .failed("Downloaded, but it didn't load. \(error.localizedDescription)")
+                state = .failed(String(localized: "Downloaded, but it didn't load. \(error.localizedDescription)"))
                 PhoneLog.shared.note("pack_load_failed", error.localizedDescription)
             }
         }

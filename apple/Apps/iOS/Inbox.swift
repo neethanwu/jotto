@@ -19,7 +19,7 @@ final class Inbox: NSObject {
     }
 
     private(set) var items: [Item] = []
-    private(set) var watchStatus = "connecting…"
+    private(set) var watchStatus = String(localized: "connecting…")
 
     /// Whether there's a watch to record on, and jotto on it. Unknown until
     /// the session has activated; follows pairing and installs after that.
@@ -50,7 +50,7 @@ final class Inbox: NSObject {
         try? FileManager.default.createDirectory(at: Self.directory, withIntermediateDirectories: true)
         reload()
         guard WCSession.isSupported() else {
-            watchStatus = "WatchConnectivity unsupported"
+            watchStatus = String(localized: "WatchConnectivity unsupported")
             return
         }
         WCSession.default.delegate = self
@@ -200,7 +200,7 @@ extension Inbox: WCSessionDelegate {
         error: Error?
     ) {
         let status = error?.localizedDescription
-            ?? (session.isPaired ? (session.isWatchAppInstalled ? "watch app installed" : "watch app not installed") : "no paired watch")
+            ?? (session.isPaired ? (session.isWatchAppInstalled ? String(localized: "watch app installed") : String(localized: "watch app not installed")) : String(localized: "no paired watch"))
         let app = Self.watchApp(session, activated: activationState == .activated)
         let hardware = session.receivedApplicationContext["hardware"] as? String
         Task { @MainActor in
