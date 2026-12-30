@@ -82,6 +82,20 @@ final class WatchTransfer: NSObject {
         ])
     }
 
+    /// Tells the phone the recording was paused or resumed.
+    func sendPause(session: UUID, startedAt: Date, paused: Bool, at: Date) {
+        guard WCSession.default.activationState == .activated else { return }
+        WCSession.default.transferUserInfo([
+            "kind": paused ? "pause" : "resume",
+            "session": session.uuidString.lowercased(),
+            "sessionStartedAt": startedAt.timeIntervalSince1970,
+            "at": at.timeIntervalSince1970,
+        ])
+        if WCSession.default.isReachable {
+            Self.sendWake(paused ? "pause" : "resume")
+        }
+    }
+
     /// Tells the phone the recording ended. `transferUserInfo` is queued and
     /// guaranteed like file transfers, and may arrive before the last segment.
     func sendFinish(session: UUID, startedAt: Date, endedAt: Date, segmentCount: Int) {
@@ -273,6 +287,8 @@ extension WatchTransfer: WCSessionDelegate {
         guard let session = command.session else { return }
         switch command.kind {
         case "stop": Recorder.shared.stopFromPhone(session: session)
+        case "pause": Recorder.shared.pauseFromPhone(session: session, paused: true)
+        case "resume": Recorder.shared.pauseFromPhone(session: session, paused: false)
         case "mark": Recorder.shared.markedOnPhone(session: session, section: false)
         case "section": Recorder.shared.markedOnPhone(session: session, section: true)
         case "levels": Recorder.shared.phoneWantsLevels(session: session)

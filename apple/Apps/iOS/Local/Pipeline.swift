@@ -144,6 +144,14 @@ final class Pipeline {
     /// Longest a section runs before it closes itself, as on the watch.
     static let sectionLimit: Double = 10 * 60
 
+    func setPaused(_ id: String, startedAt: Date, paused: Bool, at now: Date = .now) {
+        store.update(id, startedAt: startedAt) { r in
+            r.setPaused(paused, at: now)
+        }
+        LiveActivities.shared.update(id)
+        changed()
+    }
+
     func markNow(_ id: String, startedAt: Date) {
         marked(id, startedAt: startedAt, offset: Date.now.timeIntervalSince(startedAt))
         Inbox.shared.tellWatchMarked(id, section: false)
@@ -181,6 +189,7 @@ final class Pipeline {
         }
         store.update(id, startedAt: startedAt) { r in
             stampMode(&r)
+            r.setPaused(false, at: endedAt)
             r.endedAt = endedAt
             r.segmentCount = segmentCount
             r.heardAt = .now
@@ -777,7 +786,7 @@ final class Pipeline {
     /// look live for ever. After half an hour with nothing new, it ends
     /// where its last part did; a part or finish arriving later still counts.
     private func closeAbandoned() {
-        for r in store.recordings.values where r.endedAt == nil && r.imported == nil {
+        for r in store.recordings.values where r.endedAt == nil && r.imported == nil && !r.isPaused {
             let heard = r.heardAt ?? r.startedAt
             guard Date.now.timeIntervalSince(heard) > Self.abandonedAfter else { continue }
             let lastPart = r.segments.values.map { $0.offset + $0.duration }.max() ?? 0

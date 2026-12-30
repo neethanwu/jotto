@@ -27,8 +27,11 @@ struct RecordingLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.leading) {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 7) {
-                            Circle().fill(orange).frame(width: 10, height: 10)
-                            Text(String(localized: "recording.inProgress", defaultValue: "Recording")).font(.system(size: 16, weight: .semibold)).foregroundStyle(ink50)
+                            Circle().fill(context.state.paused == true ? ink500 : orange).frame(width: 10, height: 10)
+                            Text(context.state.paused == true
+                                 ? String(localized: "Paused")
+                                 : String(localized: "recording.inProgress", defaultValue: "Recording"))
+                                .font(.system(size: 16, weight: .semibold)).foregroundStyle(ink50)
                         }
                         Text(Self.meta(context, short: true))
                             .font(.system(size: 12, weight: .medium).monospacedDigit())
@@ -41,12 +44,20 @@ struct RecordingLiveActivity: Widget {
                     .frame(maxHeight: .infinity, alignment: .center)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Text(context.attributes.startedAt, style: .timer)
-                        .font(.system(size: 28, weight: .medium).monospacedDigit())
-                        .foregroundStyle(ink50)
-                        .multilineTextAlignment(.trailing)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
-                        .padding(.trailing, 6)
+                    if context.state.paused == true {
+                        Text("Paused")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(ink500)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+                            .padding(.trailing, 6)
+                    } else {
+                        Text(context.attributes.startedAt, style: .timer)
+                            .font(.system(size: 28, weight: .medium).monospacedDigit())
+                            .foregroundStyle(ink50)
+                            .multilineTextAlignment(.trailing)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+                            .padding(.trailing, 6)
+                    }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(alignment: .leading, spacing: 10) {
@@ -66,15 +77,22 @@ struct RecordingLiveActivity: Widget {
                     .padding(.top, 6)
                 }
             } compactLeading: {
-                Circle().fill(orange).frame(width: 12, height: 12).padding(.leading, 4)
+                Circle().fill(context.state.paused == true ? ink500 : orange).frame(width: 12, height: 12).padding(.leading, 4)
             } compactTrailing: {
-                Text(context.attributes.startedAt, style: .timer)
-                    .font(.system(size: 14, weight: .medium).monospacedDigit())
-                    .foregroundStyle(ink50)
-                    .multilineTextAlignment(.trailing)
-                    .frame(width: 50)
+                if context.state.paused == true {
+                    Image(systemName: "pause.fill")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(ink500)
+                        .frame(width: 24)
+                } else {
+                    Text(context.attributes.startedAt, style: .timer)
+                        .font(.system(size: 14, weight: .medium).monospacedDigit())
+                        .foregroundStyle(ink50)
+                        .multilineTextAlignment(.trailing)
+                        .frame(width: 50)
+                }
             } minimal: {
-                Circle().fill(orange).frame(width: 12, height: 12)
+                Circle().fill(context.state.paused == true ? ink500 : orange).frame(width: 12, height: 12)
             }
             .widgetURL(Self.url(context))
             .keylineTint(orange)
@@ -108,19 +126,29 @@ private struct LockScreenView: View {
     var body: some View {
         VStack(spacing: 12) {
             HStack(spacing: 12) {
-                Circle().fill(orange).frame(width: 32, height: 32)
+                Circle().fill(context.state.paused == true ? ink500 : orange).frame(width: 32, height: 32)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(String(localized: "recording.inProgress", defaultValue: "Recording")).font(.system(size: 17, weight: .semibold)).foregroundStyle(ink50)
+                    Text(context.state.paused == true
+                         ? String(localized: "Paused")
+                         : String(localized: "recording.inProgress", defaultValue: "Recording"))
+                        .font(.system(size: 17, weight: .semibold)).foregroundStyle(ink50)
                     Text(RecordingLiveActivity.meta(context))
                         .font(.system(size: 13, weight: .medium).monospacedDigit())
                         .foregroundStyle(ink500)
                 }
                 Spacer(minLength: 8)
-                Text(context.attributes.startedAt, style: .timer)
-                    .font(.system(size: 30, weight: .medium).monospacedDigit())
-                    .foregroundStyle(ink50)
-                    .multilineTextAlignment(.trailing)
-                    .frame(maxWidth: 120, alignment: .trailing)
+                if context.state.paused == true {
+                    Image(systemName: "pause.fill")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(ink500)
+                        .frame(maxWidth: 120, alignment: .trailing)
+                } else {
+                    Text(context.attributes.startedAt, style: .timer)
+                        .font(.system(size: 30, weight: .medium).monospacedDigit())
+                        .foregroundStyle(ink50)
+                        .multilineTextAlignment(.trailing)
+                        .frame(maxWidth: 120, alignment: .trailing)
+                }
             }
             // No transcript on the lock screen: anyone can see it.
             Controls(context: context)

@@ -19,7 +19,18 @@ final class PhoneRecorder {
     private(set) var startedAt: Date?
     /// A call or another app has the microphone.
     private(set) var interrupted = false
+    /// Paused by the user.
+    private(set) var paused = false
+    private(set) var pausedAt: Date?
+    private(set) var pausedTotal: TimeInterval = 0
     var isRecording: Bool { sessionID != nil }
+
+    /// Elapsed recording time excluding pauses.
+    func elapsed(at now: Date = .now) -> TimeInterval {
+        guard let startedAt else { return 0 }
+        let currentPause = paused ? (pausedAt.map { max(0, now.timeIntervalSince($0)) } ?? 0) : 0
+        return max(0, now.timeIntervalSince(startedAt) - pausedTotal - currentPause)
+    }
 
     @ObservationIgnored private let engine = AVAudioEngine()
     @ObservationIgnored private var writer: SegmentWriter?
@@ -90,11 +101,51 @@ final class PhoneRecorder {
         self.sessionID = id
         self.startedAt = startedAt
         interrupted = false
+        paused = false
+        pausedAt = nil
+        pausedTotal = 0
         Library.shared.watchStarted(id, at: startedAt)
         Pipeline.shared.started(id, at: startedAt)
         LocalStore.shared.update(id, startedAt: startedAt) { $0.onPhone = true }
         PhoneLog.shared.note("phone_start", id)
         return id
+    }
+
+    func pause() {
+        guard let id = sessionID, let startedAt, !paused else { return }
+        paused = true
+        pausedAt = .now
+        stopEngine()
+        // Close the current part so the paused gap never hides inside one file.
+        writer?.finish()
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        Pipeline.shared.setPaused(id, startedAt: startedAt, paused: true)
+        PhoneLog.shared.note("phone_pause", id)
+    }
+
+    func resume() {
+        guard let id = sessionID, let startedAt, paused else { return }
+        do {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.record, mode: .default)
+            try session.setActive(true)
+        } catch {
+            PhoneLog.shared.note("phone_resume_failed", "user \(error.localizedDescription)")
+            return
+        }
+        guard startEngine() else { return }
+        if let began = pausedAt {
+            pausedTotal += max(0, Date.now.timeIntervalSince(began))
+        }
+        pausedAt = nil
+        paused = false
+        interrupted = false
+        Pipeline.shared.setPaused(id, startedAt: startedAt, paused: false)
+        PhoneLog.shared.note("phone_resume", id)
+    }
+
+    func togglePause() {
+        paused ? resume() : pause()
     }
 
     func stop() {
@@ -105,6 +156,9 @@ final class PhoneRecorder {
         sessionID = nil
         self.startedAt = nil
         interrupted = false
+        paused = false
+        pausedAt = nil
+        pausedTotal = 0
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         let endedAt = Date.now
         // The last part is moved in on the main actor just after this; the
@@ -176,7 +230,7 @@ final class PhoneRecorder {
     // MARK: - Calls and other interruptions
 
     private func interruption(_ type: AVAudioSession.InterruptionType?) {
-        guard isRecording, let type else { return }
+        guard isRecording, !paused, let type else { return }
         switch type {
         case .began:
             interrupted = true
@@ -192,7 +246,7 @@ final class PhoneRecorder {
     }
 
     private func restart(reason: String) {
-        guard isRecording else { return }
+        guard isRecording, !paused else { return }
         stopEngine()
         writer?.finish()
         do {
@@ -207,7 +261,7 @@ final class PhoneRecorder {
     }
 
     private func restartIfInterrupted() {
-        if interrupted { restart(reason: "foreground") }
+        if interrupted, !paused { restart(reason: "foreground") }
     }
 }
 

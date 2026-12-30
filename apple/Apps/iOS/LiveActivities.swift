@@ -116,7 +116,8 @@ final class LiveActivities {
             sections: r.sections?.count ?? 0,
             sectionOpen: Pipeline.shared.openSections[id] != nil,
             lastLine: last.map { String(($0.clean ?? $0.text).suffix(60)) },
-            audioOnly: r.isRecordOnly
+            audioOnly: r.isRecordOnly,
+            paused: r.isPaused
         )
     }
 }
