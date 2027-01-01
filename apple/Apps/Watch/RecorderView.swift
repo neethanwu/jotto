@@ -411,7 +411,7 @@ private struct KeptScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Kept on your watch").font(.system(size: 17, weight: .semibold))
-                Text("Sends when iPhone is near")
+                Text("Keep jotto open near your iPhone to send sooner")
                     .font(.system(size: 13))
                     .foregroundStyle(Color.ink400)
                     .padding(.bottom, 6)

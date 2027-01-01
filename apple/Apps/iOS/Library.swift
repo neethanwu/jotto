@@ -93,6 +93,14 @@ final class Library {
         saveLocal()
     }
 
+    /// Closed for being quiet, and now heard from again: still going on.
+    func reopened(_ id: String) {
+        guard local[id]?.endedAt != nil else { return }
+        local[id]?.endedAt = nil
+        local[id]?.segmentCount = nil
+        saveLocal()
+    }
+
     private func saveLocal() {
         // Forget sessions the phone has finished, and anything over a month old.
         let ready = Set(stored.filter { $0.status == "ready" }.map(\.id))

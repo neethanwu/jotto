@@ -44,8 +44,11 @@ final class Notifier: NSObject {
         let store = LocalStore.shared
         guard AppConfig.shared.notifiesWhenReady, let r = store.recordings[id],
               r.notifiedAt == nil, r.imported == nil, let ended = r.endedAt else { return }
+        guard r.isWhole() else { return askForRest(r, ended: ended) }
         store.update(id, startedAt: r.startedAt) { $0.notifiedAt = .now }
-        guard Date.now.timeIntervalSince(ended) < Self.freshFor else { return }
+        // By when the watch last sent some of it: the last parts can come
+        // the morning after, and that is when it's ready.
+        guard Date.now.timeIntervalSince(max(ended, r.heardAt ?? ended)) < Self.freshFor else { return }
 
         let content = UNMutableNotificationContent()
         content.title = r.title ?? String(localized: "Recording ready")
@@ -73,6 +76,22 @@ final class Notifier: NSObject {
         content.sound = .default
         post(content, id: id)
         PhoneLog.shared.note("asked_to_open", id)
+    }
+
+    /// Written out as far as it goes, with the rest still on the watch:
+    /// says how to get it, once, rather than that it's ready. An
+    /// automation set off by this one is given nothing yet; the "ready"
+    /// notice comes when the rest has.
+    private func askForRest(_ r: LocalRecording, ended: Date) {
+        guard r.askedForRestAt == nil, Date.now.timeIntervalSince(ended) < Self.freshFor else { return }
+        LocalStore.shared.update(r.id, startedAt: r.startedAt) { $0.askedForRestAt = .now }
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "Waiting for your watch")
+        content.subtitle = "\(Format.time(r.startedAt)) · \(Format.length(ended.timeIntervalSince(r.startedAt)))"
+        content.body = String(localized: "Some of this recording may still be on your watch. Open jotto there to send it.")
+        content.sound = .default
+        post(content, id: r.id)
+        PhoneLog.shared.note("asked_for_rest", "\(r.id) missing=\(r.missing) presumed=\(r.presumedEnded == true)")
     }
 
     /// One notice per recording: a later one replaces an earlier one.

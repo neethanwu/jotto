@@ -822,7 +822,7 @@ struct TranscriptView: View {
             if failed > 0 {
                 String(localized: "\(Format.plural(failed, .part)) couldn't be transcribed")
             } else if (detail.missingSegments ?? 0) > 0 {
-                String(localized: "\(Format.plural(detail.missingSegments ?? 0, .part)) never reached your iPhone, so there are gaps")
+                String(localized: "\(Format.plural(detail.missingSegments ?? 0, .part)) still on your watch. Open jotto there to send the rest")
             } else { nil }
         } }
         if let note {

@@ -254,6 +254,28 @@ extension Inbox: WCSessionDelegate {
             return
         }
 
+        // Left behind by jotto 1.4.0 or before on the watch, which didn't
+        // keep what goes with a part: placed by when it was recorded.
+        if meta["kind"] as? String == "audio", let id = meta["session"] as? String, let index = meta["index"] as? Int,
+           let recordedAt = meta["recordedAt"] as? Double, let duration = meta["duration"] as? Double {
+            let held = URL.temporaryDirectory.appending(path: "late-\(id)-\(index).m4a")
+            try? FileManager.default.removeItem(at: held)
+            guard (try? FileManager.default.moveItem(at: file.fileURL, to: held)) != nil else { return }
+            Task { @MainActor in
+                defer { try? FileManager.default.removeItem(at: held) }
+                // Only for a recording this iPhone has, and lacks the part of.
+                guard let r = LocalStore.shared.recordings[id], r.segments[index] == nil else { return }
+                let destination = AudioFiles.url(session: id, index: index)
+                try? FileManager.default.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try? FileManager.default.removeItem(at: destination)
+                guard (try? FileManager.default.moveItem(at: held, to: destination)) != nil else { return }
+                Library.shared.watchSent(id, startedAt: r.startedAt, index: index)
+                Pipeline.shared.segmentArrived(id, startedAt: r.startedAt, index: index,
+                                               offset: max(0, recordedAt - r.startedAt.timeIntervalSince1970), duration: duration)
+            }
+            return
+        }
+
         // The watch's log comes whole after every recording: keep the
         // latest only, where every copy used to pile up.
         let isLog = meta["kind"] as? String == "log"

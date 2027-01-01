@@ -51,6 +51,12 @@ struct LocalRecording: Codable, Identifiable, Hashable {
     var askedToOpenAt: Date?
     /// Segments given up on after the recording ended (see `Pipeline`).
     var missing: Int = 0
+    /// Ended by jotto, not by the watch: nothing was heard from it for
+    /// half an hour (`Pipeline.closeAbandoned`). It may still be recording,
+    /// out of reach. Optional so recordings saved earlier still load.
+    var presumedEnded: Bool?
+    /// When the notice went out saying some of it is still on the watch.
+    var askedForRestAt: Date?
     /// The transcript as the test server made it, for recordings imported
     /// from it (speakers and its polish included). Nil for the phone's own.
     var imported: [TranscriptBlock]?
@@ -78,6 +84,73 @@ struct LocalRecording: Codable, Identifiable, Hashable {
 
     var isEnded: Bool { endedAt != nil }
     var isRecordOnly: Bool { recordOnly == true }
+
+    /// Ended as far as this iPhone can tell, with some of it probably
+    /// still on the watch: not to be called finished yet.
+    var awaitsWatch: Bool {
+        isEnded && onPhone != true && imported == nil && (presumedEnded == true || missing > 0)
+    }
+
+    /// Whether it can go out as finished: all of it, or what there is a
+    /// day after the watch last sent any, when the rest is hardly coming.
+    func isWhole(at now: Date = .now) -> Bool {
+        guard awaitsWatch, let endedAt else { return true }
+        return now.timeIntervalSince(max(endedAt, heardAt ?? endedAt)) > Self.restIsExpectedFor
+    }
+    static let restIsExpectedFor: TimeInterval = 86_400
+
+    /// A part has come from the watch (or this iPhone's microphone).
+    /// Returns whether it is news to a recording already written out
+    /// without it, which then has to be handed on again.
+    mutating func partArrived(_ segment: LocalSegment, at now: Date = .now) -> Bool {
+        guard segments[segment.index] == nil else { return false }
+        let wasAwaited = awaitsWatch
+        segments[segment.index] = segment
+        if let count = segmentCount, missing > 0 { missing = max(0, count - segments.count) }
+        if presumedEnded == true, let ended = endedAt {
+            let partEnd = startedAt.addingTimeInterval(segment.offset + segment.duration)
+            if now.timeIntervalSince(partEnd) < Pipeline.abandonedAfter {
+                // Only just recorded: it was going on all along.
+                endedAt = nil
+                segmentCount = nil
+                presumedEnded = nil
+            } else {
+                endedAt = max(ended, partEnd)
+                segmentCount = segments.count
+            }
+        }
+        // Cleaned up already (the watch was out of reach): again, with it.
+        if polishedAt != nil {
+            polishedAt = nil
+            tidiedAt = nil
+        }
+        guard wasAwaited else { return false }
+        startOver()
+        return true
+    }
+
+    /// The watch has said it stopped. Returns whether that is news to a
+    /// recording already written out as ended.
+    mutating func watchStopped(at ended: Date, segmentCount count: Int) -> Bool {
+        let wasPresumed = presumedEnded == true
+        presumedEnded = nil
+        endedAt = ended
+        segmentCount = count
+        if missing > 0 { missing = max(0, count - segments.count) }
+        guard wasPresumed else { return false }
+        polishedAt = nil
+        askedForRestAt = nil
+        startOver()
+        return true
+    }
+
+    /// Its notice is due afresh and, once all of it is here, the title
+    /// jotto wrote from part of it (not for every part that comes: the
+    /// on-device model only writes so many).
+    private mutating func startOver() {
+        notifiedAt = nil
+        if !awaitsWatch, !titleByUser { describedAt = nil }
+    }
 
     /// Whether it keeps its audio only is settled once, by what
     /// Processing says the first time this iPhone hears of it: at its

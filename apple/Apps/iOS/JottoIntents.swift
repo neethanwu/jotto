@@ -220,7 +220,9 @@ enum HandedOn {
     private static func deliverable(_ r: LocalRecording) -> Bool {
         // One kept as audio only has no transcript to hand on: its audio
         // goes out with Get Audio instead.
-        guard r.status == "ready", !r.isRecordOnly else { return false }
+        // Nor one with parts still on the watch: it would be saved short,
+        // and the whole of it never sent.
+        guard r.status == "ready", !r.isRecordOnly, r.isWhole() else { return false }
         return r.describedAt != nil || r.notifiedAt != nil || (r.polishedAt ?? .now) < Date.now.addingTimeInterval(-600)
     }
 
@@ -233,6 +235,16 @@ enum HandedOn {
             guard !seen.contains(id) else { continue }
             seen.append(id)
             defaults.set(seen, forKey: key)
+        }
+    }
+
+    /// More of a recording has come since it was handed on: it goes out
+    /// again, whole.
+    static func forget(_ id: String) {
+        let defaults = UserDefaults.standard
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("handedOn.") {
+            guard let seen = defaults.stringArray(forKey: key), seen.contains(id) else { continue }
+            defaults.set(seen.filter { $0 != id }, forKey: key)
         }
     }
 

@@ -66,6 +66,9 @@ final class Recorder {
         return ["ok": true, "session": sessionID.uuidString.lowercased(), "sessionStartedAt": startedAt.timeIntervalSince1970]
     }
 
+    /// The file name parts of the recording going on begin with.
+    var currentSession: String? { sessionID?.uuidString.lowercased() }
+
     func toggle() {
         state == .idle ? start() : stop()
     }
@@ -123,6 +126,9 @@ final class Recorder {
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.record, mode: .default)
+            // Off, as it is by default, the watch doesn't tap for anything
+            // while jotto records: a day's messages went by unnoticed.
+            try? session.setAllowHapticsAndSystemSoundsDuringRecording(true)
             try session.setActive(true)
         } catch {
             note("session_error", error.localizedDescription)
@@ -456,6 +462,7 @@ final class Recorder {
                 let appState = WKApplication.shared().applicationState.rawValue
                 self.log.log("tick", battery: self.battery, "elapsed=\(elapsed)s segments=\(self.segmentsWritten) state=\(self.state.rawValue) app=\(appState) \(WatchTransfer.shared.linkNote)")
                 WatchTransfer.shared.wakeIfWanted()
+                WatchTransfer.shared.sendStranded()
             }
         }
     }

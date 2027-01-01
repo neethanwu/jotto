@@ -111,23 +111,18 @@ final class Pipeline {
             try? FileManager.default.removeItem(at: AudioFiles.url(session: id, index: index))
             return
         }
+        var again = false
         store.update(id, startedAt: startedAt) { r in
             stampMode(&r)
             r.heardAt = .now
-            if r.segments[index] == nil {
-                var segment = LocalSegment(index: index, offset: offset, duration: duration)
-                // Record only: the part is done as soon as it's here, with
-                // no words to wait for.
-                if r.isRecordOnly { segment.phrases = [] }
-                r.segments[index] = segment
-                // A part that arrives after the rest was cleaned up (the
-                // watch was out of reach): clean up again with it.
-                if r.polishedAt != nil {
-                    r.polishedAt = nil
-                    r.tidiedAt = nil
-                }
-            }
+            var segment = LocalSegment(index: index, offset: offset, duration: duration)
+            // Record only: the part is done as soon as it's here, with
+            // no words to wait for.
+            if r.isRecordOnly { segment.phrases = [] }
+            again = r.partArrived(segment)
         }
+        if again { HandedOn.forget(id) }
+        if store.recordings[id]?.isEnded == false { Library.shared.reopened(id) }
         if finishing != nil { finishTotal += 1 }
         noteIfWaited(id)
         PlaceTracker.shared.partArrived(index)
@@ -179,16 +174,17 @@ final class Pipeline {
         if let start = openSections.removeValue(forKey: id) {
             markedSection(id, startedAt: startedAt, start: start, end: min(endedAt.timeIntervalSince(startedAt), start + Self.sectionLimit))
         }
+        var again = false
         store.update(id, startedAt: startedAt) { r in
             stampMode(&r)
-            r.endedAt = endedAt
-            r.segmentCount = segmentCount
+            again = r.watchStopped(at: endedAt, segmentCount: segmentCount)
             r.heardAt = .now
             // Places marked after the stop came in late (the stop reached
             // this iPhone after a while) and aren't where it was said.
             let length = endedAt.timeIntervalSince(startedAt)
             r.places = r.places?.filter { $0.at <= length + 30 }
         }
+        if again { HandedOn.forget(id) }
         nameFromCalendar(id)
         PlaceNames.shared.lookUp()
         LiveActivities.shared.end(id)
@@ -784,6 +780,7 @@ final class Pipeline {
             store.update(r.id, startedAt: r.startedAt) {
                 $0.endedAt = r.startedAt.addingTimeInterval(lastPart)
                 $0.segmentCount = r.segments.count
+                $0.presumedEnded = true
             }
             Library.shared.watchFinished(r.id, startedAt: r.startedAt, endedAt: r.startedAt.addingTimeInterval(lastPart),
                                          segmentCount: r.segments.count)
@@ -792,7 +789,7 @@ final class Pipeline {
         }
     }
 
-    static let abandonedAfter: TimeInterval = 30 * 60
+    nonisolated static let abandonedAfter: TimeInterval = 30 * 60
 
     /// Bump when `Paragraphs` lays text out differently.
     private static let layoutVersion = 3

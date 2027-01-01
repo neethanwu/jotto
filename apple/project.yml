@@ -12,7 +12,7 @@ settings:
     SWIFT_VERSION: "6.0"
     CODE_SIGN_STYLE: Automatic
     DEVELOPMENT_TEAM: AV25N53237  # Hallidai Inc.
-    MARKETING_VERSION: "1.4.0"
+    MARKETING_VERSION: "1.4.1"
     CURRENT_PROJECT_VERSION: "1"
     # Brand assets live in each app's Assets.xcassets (source art: brand/logo/final/).
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -23,8 +23,9 @@ targets:
     platform: iOS
     scheme:
       testTargets: [JottoTests]
-    # The watch's segment writer records on the phone too.
-    sources: [Apps/iOS, Apps/PhoneShared, Apps/Watch/SegmentWriter.swift, Apps/Privacy, Apps/Localization]
+    # The watch's segment writer records on the phone too; its search for
+    # parts left behind is here for the tests.
+    sources: [Apps/iOS, Apps/PhoneShared, Apps/Watch/SegmentWriter.swift, Apps/Watch/StrandedParts.swift, Apps/Privacy, Apps/Localization]
     dependencies:
       - target: JottoWatch
       - target: JottoLiveActivity
