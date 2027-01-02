@@ -15,6 +15,8 @@ struct RecordingActivity: ActivityAttributes {
         var lastLine: String?
         /// Kept as audio only (speech to text off): no text is on its way.
         var audioOnly: Bool?
+        /// Paused by the user.
+        var paused: Bool?
 
         var marks: Int { moments + sections }
     }

@@ -83,6 +83,12 @@ final class Inbox: NSObject {
         tellWatch(["kind": "stop", "session": session])
     }
 
+    /// Asks the watch to pause or resume this recording.
+    @discardableResult
+    func askWatchToPause(_ session: String, paused: Bool) -> Bool {
+        tellWatch(["kind": paused ? "pause" : "resume", "session": session])
+    }
+
     /// Asks the watch to start recording, if its app is open and in reach
     /// right now; waits a few seconds for it to say it has. The id of the
     /// recording it started, or nil (record on the phone instead).
@@ -307,6 +313,16 @@ extension Inbox: WCSessionDelegate {
             Task { @MainActor in
                 Library.shared.watchStarted(id, at: started)
                 Pipeline.shared.started(id, at: started)
+            }
+        case "pause":
+            let at = (userInfo["at"] as? Double).map(Date.init(timeIntervalSince1970:)) ?? .now
+            Task { @MainActor in
+                Pipeline.shared.setPaused(id, startedAt: started, paused: true, at: at)
+            }
+        case "resume":
+            let at = (userInfo["at"] as? Double).map(Date.init(timeIntervalSince1970:)) ?? .now
+            Task { @MainActor in
+                Pipeline.shared.setPaused(id, startedAt: started, paused: false, at: at)
             }
         case "mark":
             guard let offset = userInfo["offset"] as? Double else { return }

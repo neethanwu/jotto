@@ -49,15 +49,16 @@ struct LiveView: View {
             .frame(height: 52)
 
             TimelineView(.periodic(from: .now, by: 1)) { context in
-                Text(Format.clock(startedAt.map { context.date.timeIntervalSince($0) } ?? 0))
+                Text(Format.clock(elapsed(at: context.date)))
                     .font(.timer)
                     .tracking(-1.44)
-                    .foregroundStyle(Color.ink50)
+                    .foregroundStyle(isPaused ? Color.ink400 : Color.ink50)
                     .contentTransition(.numericText())
             }
             .padding(.top, 40)
 
             LevelStrip()
+                .opacity(isPaused ? 0.3 : 1)
                 .padding(.top, 16)
 
             HoldToStopDot(holding: $holding) { stop() }
@@ -65,6 +66,9 @@ struct LiveView: View {
 
             if let startedAt {
                 HStack(spacing: 10) {
+                    LivePill(label: isPaused ? String(localized: "Resume") : String(localized: "Pause"),
+                             systemImage: isPaused ? "play.fill" : "pause.fill",
+                             accent: isPaused) { togglePause(startedAt) }
                     LivePill(label: String(localized: "Mark"), glyph: .star, accent: justMarked) { mark(startedAt) }
                     LivePill(label: sectionOpen ? String(localized: "End section") : String(localized: "Section"), glyph: .brackets, accent: sectionOpen) {
                         pipeline.toggleSection(id, startedAt: startedAt)
@@ -73,6 +77,7 @@ struct LiveView: View {
                 .padding(.top, 20)
                 .sensoryFeedback(.impact(weight: .medium), trigger: highlightCount)
                 .sensoryFeedback(.selection, trigger: sectionOpen)
+                .sensoryFeedback(.selection, trigger: isPaused)
 
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     Text(metaLine(startedAt, now: context.date))
@@ -138,6 +143,27 @@ struct LiveView: View {
 
     private var onPhone: Bool { PhoneRecorder.shared.sessionID == id }
 
+    private var isPaused: Bool {
+        onPhone ? PhoneRecorder.shared.paused : (LocalStore.shared.recordings[id]?.isPaused == true)
+    }
+
+    private func elapsed(at now: Date) -> TimeInterval {
+        if onPhone { return PhoneRecorder.shared.elapsed(at: now) }
+        return LocalStore.shared.recordings[id]?.elapsed(at: now)
+            ?? startedAt.map { now.timeIntervalSince($0) }
+            ?? 0
+    }
+
+    private func togglePause(_ startedAt: Date) {
+        if onPhone {
+            PhoneRecorder.shared.togglePause()
+            return
+        }
+        let next = !isPaused
+        pipeline.setPaused(id, startedAt: startedAt, paused: next)
+        Inbox.shared.askWatchToPause(id, paused: next)
+    }
+
     private func stop() {
         if onPhone {
             PhoneRecorder.shared.stop()
@@ -149,6 +175,7 @@ struct LiveView: View {
 
     private func metaLine(_ startedAt: Date, now: Date) -> String {
         if holding { return String(localized: "Keep holding to stop · let go to keep recording") }
+        if isPaused { return String(localized: "Paused · tap Resume to keep recording") }
         if onPhone, PhoneRecorder.shared.interrupted { return String(localized: "Paused while the microphone is in use · carries on after") }
         if let asked = stopAskedAt {
             return now.timeIntervalSince(asked) < 10 ? String(localized: "Stopping on your watch") : String(localized: "Couldn't reach your watch. Stop it on your wrist")
@@ -190,12 +217,14 @@ struct LiveView: View {
             }
             TimelineView(.periodic(from: .now, by: 0.5)) { context in
                 let blink = reduceMotion || Int(context.date.timeIntervalSinceReferenceDate * 2) % 2 == 0
-                let prompt = audioOnly
-                    ? String(localized: "Listening. Audio is saved when you stop")
-                    : String(localized: "Listening. Text arrives about a minute behind")
+                let prompt = isPaused
+                    ? String(localized: "Paused")
+                    : audioOnly
+                        ? String(localized: "Listening. Audio is saved when you stop")
+                        : String(localized: "Listening. Text arrives about a minute behind")
                 (Text(lines.last.map(tail) ?? prompt)
                     .foregroundStyle(lines.isEmpty ? Color.ink500 : Color.ink50)
-                    + Text("▍").foregroundStyle(Color.jLive.opacity(blink ? 1 : 0)))
+                    + Text(isPaused ? "" : "▍").foregroundStyle(Color.jLive.opacity(blink ? 1 : 0)))
                     .font(.caption22)
                     .tracking(-0.22)
                     .lineSpacing(10)
@@ -276,7 +305,7 @@ final class LiveLevels {
     private func step(_ tick: Int) {
         guard let id = watching else { return }
         if PhoneRecorder.shared.sessionID == id {
-            if !PhoneRecorder.shared.interrupted {
+            if !PhoneRecorder.shared.interrupted, !PhoneRecorder.shared.paused {
                 pending.append(PhoneRecorder.shared.takeLevel())
                 lastArrival = .now
             }
@@ -368,15 +397,23 @@ private struct Particles: View {
 /// ring; orange while a section is open or just after a mark.
 private struct LivePill: View {
     let label: String
-    let glyph: Glyph
+    var glyph: Glyph? = nil
+    var systemImage: String? = nil
     let accent: Bool
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 7) {
-                GlyphView(glyph: glyph, color: accent ? .jLive : .ink50)
-                    .frame(width: 15, height: 15)
+                if let systemImage {
+                    Image(systemName: systemImage)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(accent ? Color.jLive : Color.ink50)
+                        .frame(width: 15, height: 15)
+                } else if let glyph {
+                    GlyphView(glyph: glyph, color: accent ? .jLive : .ink50)
+                        .frame(width: 15, height: 15)
+                }
                 Text(label)
                     .font(.scaled(15, .semibold, relativeTo: .subheadline))
                     .foregroundStyle(accent ? Color.jLive : Color.ink50)

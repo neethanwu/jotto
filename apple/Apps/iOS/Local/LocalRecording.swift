@@ -76,6 +76,13 @@ struct LocalRecording: Codable, Identifiable, Hashable {
     /// Was audio only, and is being transcribed on its own (⋯ →
     /// Transcribe): its audio is kept until that has given it text.
     var keepsAudio: Bool?
+    /// Paused by the user (either on this iPhone or on the watch).
+    /// Optional so recordings saved earlier still load.
+    var paused: Bool?
+    /// When the current pause began, if paused.
+    var pausedAt: Date?
+    /// Total seconds spent paused before the current pause.
+    var pausedTotal: TimeInterval?
 
     struct MarkedSection: Codable, Hashable {
         let start: Double
@@ -84,6 +91,30 @@ struct LocalRecording: Codable, Identifiable, Hashable {
 
     var isEnded: Bool { endedAt != nil }
     var isRecordOnly: Bool { recordOnly == true }
+    var isPaused: Bool { paused == true }
+
+    /// Elapsed recording time excluding pauses.
+    func elapsed(at now: Date = .now) -> TimeInterval {
+        let currentPause = isPaused ? (pausedAt.map { max(0, now.timeIntervalSince($0)) } ?? 0) : 0
+        return max(0, (endedAt ?? now).timeIntervalSince(startedAt) - (pausedTotal ?? 0) - currentPause)
+    }
+
+    /// Updates paused state and accumulates pause duration on resume.
+    mutating func setPaused(_ nowPaused: Bool, at now: Date = .now) {
+        if nowPaused {
+            guard !isPaused else { return }
+            paused = true
+            pausedAt = now
+        } else {
+            guard isPaused else { return }
+            if let began = pausedAt {
+                pausedTotal = (pausedTotal ?? 0) + max(0, now.timeIntervalSince(began))
+            }
+            paused = nil
+            pausedAt = nil
+        }
+        heardAt = now
+    }
 
     /// Ended as far as this iPhone can tell, with some of it probably
     /// still on the watch: not to be called finished yet.

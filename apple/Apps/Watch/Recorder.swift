@@ -12,12 +12,21 @@ final class Recorder {
     static let shared = Recorder()
 
     enum State: String {
-        case idle, recording, interrupted
+        case idle, recording, paused, interrupted
     }
 
     private(set) var state: State = .idle
     private(set) var startedAt: Date?
+    private(set) var pausedAt: Date?
+    private(set) var pausedTotal: TimeInterval = 0
     private var sessionID: UUID?
+
+    /// Elapsed recording time excluding pauses.
+    func elapsed(at now: Date = .now) -> TimeInterval {
+        guard let startedAt else { return 0 }
+        let currentPause = state == .paused ? (pausedAt.map { max(0, now.timeIntervalSince($0)) } ?? 0) : 0
+        return max(0, now.timeIntervalSince(startedAt) - pausedTotal - currentPause)
+    }
     private(set) var segmentsWritten = 0
     private(set) var lastEvent = "—"
     /// Recent input levels, 0…1, newest last, for the level bars.
@@ -160,6 +169,8 @@ final class Recorder {
         }
         state = .recording
         self.startedAt = startedAt
+        self.pausedAt = nil
+        self.pausedTotal = 0
         self.sessionID = sessionID
         segmentsWritten = 0
         marks = 0
@@ -177,6 +188,56 @@ final class Recorder {
         note("start", sessionID.uuidString)
         startBatteryLogging()
         startMetering()
+    }
+
+    func pause() {
+        guard state == .recording || state == .interrupted, let sessionID, let startedAt else { return }
+        stopEngine()
+        writer?.finish()
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        let now = Date.now
+        state = .paused
+        pausedAt = now
+        meterTask?.cancel()
+        levels = Array(repeating: 0, count: Self.levelCount)
+        WatchTransfer.shared.sendPause(session: sessionID, startedAt: startedAt, paused: true, at: now)
+        WKInterfaceDevice.current().play(.stop)
+        updateFace()
+        note("pause")
+    }
+
+    func resume() {
+        guard state == .paused, let sessionID, let startedAt else { return }
+        do {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.record, mode: .default)
+            try session.setActive(true)
+        } catch {
+            note("resume_error", error.localizedDescription)
+            return
+        }
+        guard startEngine() else { return }
+        let now = Date.now
+        if let began = pausedAt {
+            pausedTotal += max(0, now.timeIntervalSince(began))
+        }
+        pausedAt = nil
+        state = .recording
+        startMetering()
+        WatchTransfer.shared.sendPause(session: sessionID, startedAt: startedAt, paused: false, at: now)
+        WKInterfaceDevice.current().play(.start)
+        updateFace()
+        note("resume")
+    }
+
+    func togglePause() {
+        state == .paused ? resume() : pause()
+    }
+
+    func pauseFromPhone(session: String, paused: Bool) {
+        guard state != .idle, sessionID?.uuidString.lowercased() == session.lowercased() else { return }
+        note(paused ? "phone_pause" : "phone_resume")
+        paused ? pause() : resume()
     }
 
     func stop() {
@@ -209,6 +270,8 @@ final class Recorder {
         batteryTask = nil
         state = .idle
         startedAt = nil
+        pausedAt = nil
+        pausedTotal = 0
         updateFace()
         note("stop")
 
@@ -344,7 +407,7 @@ final class Recorder {
     /// current segment so a gap in the audio never hides inside one file.
     @discardableResult
     private func recover(reason: String) -> Bool {
-        guard state != .idle else { return false }
+        guard state != .idle, state != .paused else { return false }
         stopEngine()
         writer?.finish()
         let app = WKApplication.shared().applicationState.rawValue
@@ -439,12 +502,13 @@ final class Recorder {
         guard let rawType, let type = AVAudioSession.InterruptionType(rawValue: rawType) else { return }
         switch type {
         case .began:
-            guard state != .idle else { return }
+            guard state == .recording else { return }
             state = .interrupted
             writer?.finish()
             note("interrupt_began", "reason=\(rawReason ?? 0) app=\(WKApplication.shared().applicationState.rawValue)")
         case .ended:
             note("interrupt_ended", "options=\(rawOptions ?? 0) app=\(WKApplication.shared().applicationState.rawValue)")
+            guard state == .interrupted else { return }
             // Always try to resume: an always-on recorder should not wait for permission.
             resumeAfterInterruption()
         @unknown default:

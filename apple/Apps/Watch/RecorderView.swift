@@ -123,15 +123,17 @@ private struct RecordingScreen: View {
             let scale = min(1, geo.size.width / 208)
             VStack(spacing: 0) {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
-                    Text(clock(since: recorder.startedAt, now: context.date))
+                    Text(clock(seconds: recorder.elapsed(at: context.date)))
                         .font(.system(size: 46 * scale, weight: .medium).monospacedDigit())
                         .tracking(-0.9)
+                        .foregroundStyle(recorder.state == .paused ? Color.ink400 : Color.ink50)
                         .minimumScaleFactor(0.6)
                         .lineLimit(1)
                 }
 
                 LevelBars(levels: recorder.levels)
                     .frame(height: 22 * scale)
+                    .opacity(recorder.state == .paused ? 0.3 : 1)
                     .padding(.horizontal, 8)
                     .padding(.top, 2)
 
@@ -146,14 +148,20 @@ private struct RecordingScreen: View {
                 }
                 .padding(.horizontal, 14 * scale)
 
-                Text(hint)
-                    .font(.system(size: 11, weight: holding ? .semibold : .medium))
-                    .foregroundStyle(holding || hintFlash ? Color.ink50 : Color.ink500)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .padding(.top, 6)
-                    // Clear of the screen's rounded corners.
-                    .padding(.bottom, 6)
+                if holding || hintFlash {
+                    Text(hint)
+                        .font(.system(size: 11, weight: holding ? .semibold : .medium))
+                        .foregroundStyle(Color.ink50)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .padding(.top, 6)
+                        // Clear of the screen's rounded corners.
+                        .padding(.bottom, 6)
+                } else {
+                    pauseButton(scale: scale)
+                        .padding(.top, 6)
+                        .padding(.bottom, 4)
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -177,18 +185,19 @@ private struct RecordingScreen: View {
     // MARK: Status line
 
     private var status: some View {
-        HStack(spacing: 5) {
-            Circle().fill(Color.live).frame(width: 7, height: 7)
+        let paused = recorder.state == .paused || recorder.state == .interrupted
+        return HStack(spacing: 5) {
+            Circle().fill(paused ? Color.ink400 : Color.live).frame(width: 7, height: 7)
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 Text(statusText(now: context.date))
             }
         }
         .font(.system(size: 15, weight: .semibold).monospacedDigit())
-        .foregroundStyle(Color.live)
+        .foregroundStyle(paused ? Color.ink400 : Color.live)
     }
 
     private func statusText(now: Date) -> String {
-        if recorder.state == .interrupted { return String(localized: "Paused") }
+        if recorder.state == .interrupted || recorder.state == .paused { return String(localized: "Paused") }
         if justMarked { return String(localized: "Marked · \(recorder.marks)") }
         if let begin = recorder.sectionStartedAt { return String(localized: "Section \(clock(since: begin, now: now))") }
         return String(localized: "recording.inProgress", defaultValue: "Recording")
@@ -237,12 +246,31 @@ private struct RecordingScreen: View {
         .accessibilityLabel(open ? String(localized: "End section") : String(localized: "Start section"))
     }
 
+    private func pauseButton(scale: CGFloat) -> some View {
+        let paused = recorder.state == .paused
+        return Button(action: recorder.togglePause) {
+            HStack(spacing: 5) {
+                Image(systemName: paused ? "play.fill" : "pause.fill")
+                    .font(.system(size: 10 * scale, weight: .bold))
+                Text(paused ? String(localized: "Resume") : String(localized: "Pause"))
+                    .font(.system(size: 12 * scale, weight: .semibold))
+            }
+            .foregroundStyle(paused ? Color.ink50 : Color.ink400)
+            .padding(.horizontal, 14 * scale)
+            .frame(height: 26 * scale)
+            .background(paused ? Color.live : Color.ink800, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(paused ? String(localized: "Resume recording") : String(localized: "Pause recording"))
+    }
+
     private func dot(size: CGFloat) -> some View {
-        ZStack {
+        let paused = recorder.state == .paused || recorder.state == .interrupted
+        return ZStack {
             Circle()
-                .fill(Color.live)
+                .fill(paused ? Color.ink700 : Color.live)
                 .frame(width: holding ? size * 0.95 : size, height: holding ? size * 0.95 : size)
-                .opacity(holding ? 1 : dim ? 0.7 : 1)
+                .opacity(holding ? 1 : (dim && !paused) ? 0.7 : 1)
                 .animation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true), value: dim)
             RoundedRectangle(cornerRadius: size * 0.0625)
                 .fill(Color.ink50)
@@ -296,11 +324,15 @@ private struct RecordingScreen: View {
         }
     }
 
-    private func clock(since start: Date?, now: Date) -> String {
-        let s = max(0, Int(now.timeIntervalSince(start ?? now)))
+    private func clock(seconds: TimeInterval) -> String {
+        let s = max(0, Int(seconds))
         return s >= 3600
             ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
             : String(format: "%d:%02d", s / 60, s % 60)
+    }
+
+    private func clock(since start: Date?, now: Date) -> String {
+        clock(seconds: now.timeIntervalSince(start ?? now))
     }
 }
 
