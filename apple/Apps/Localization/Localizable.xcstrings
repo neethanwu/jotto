@@ -2542,6 +2542,16 @@
         }
       }
     },
+    "Go to %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前往 %@"
+          }
+        }
+      }
+    },
     "Has recordings": {
       "localizations": {
         "zh-Hans": {
@@ -2738,6 +2748,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "服务返回了状态码 %lld，jotto 将重试。"
+          }
+        }
+      }
+    },
+    "Jump to a time": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳到某个时间"
           }
         }
       }
@@ -3448,6 +3468,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "无转写文本"
+          }
+        }
+      }
+    },
+    "No words here yet": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此处还没有文字"
           }
         }
       }
@@ -5952,6 +5982,16 @@
         }
       }
     },
+    "Time to go to": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要前往的时间"
+          }
+        }
+      }
+    },
     "Title": {
       "localizations": {
         "zh-Hans": {
@@ -7314,6 +7354,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "现在"
+          }
+        }
+      }
+    },
+    "of %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共 %@"
+          }
+        }
+      }
+    },
+    "of %@ · recorded at %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共 %@ · 录于 %@"
           }
         }
       }
