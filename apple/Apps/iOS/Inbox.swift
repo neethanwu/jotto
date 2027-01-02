@@ -243,14 +243,22 @@ extension Inbox: WCSessionDelegate {
             try? FileManager.default.createDirectory(
                 at: destination.deletingLastPathComponent(), withIntermediateDirectories: true
             )
-            try? FileManager.default.removeItem(at: destination)
-            do {
-                try FileManager.default.moveItem(at: file.fileURL, to: destination)
-            } catch {
-                PhoneLog.shared.later("wc_file_move_failed", error.localizedDescription)
-                return
+            // Here already, or the number now belongs to a part kept by a
+            // trim: that audio stays, and this is a second copy.
+            let had = FileManager.default.fileExists(atPath: destination.path)
+            if !had {
+                do {
+                    try FileManager.default.moveItem(at: file.fileURL, to: destination)
+                } catch {
+                    PhoneLog.shared.later("wc_file_move_failed", error.localizedDescription)
+                    return
+                }
             }
             Task { @MainActor in
+                if let r = LocalStore.shared.recordings[segment.session], !r.takes(segment.index) {
+                    if !had { try? FileManager.default.removeItem(at: destination) }
+                    return
+                }
                 Library.shared.watchSent(segment.session, startedAt: segment.sessionStartedAt, index: segment.index)
                 Pipeline.shared.segmentArrived(
                     segment.session, startedAt: segment.sessionStartedAt,
@@ -264,21 +272,8 @@ extension Inbox: WCSessionDelegate {
         // keep what goes with a part: placed by when it was recorded.
         if meta["kind"] as? String == "audio", let id = meta["session"] as? String, let index = meta["index"] as? Int,
            let recordedAt = meta["recordedAt"] as? Double, let duration = meta["duration"] as? Double {
-            let held = URL.temporaryDirectory.appending(path: "late-\(id)-\(index).m4a")
-            try? FileManager.default.removeItem(at: held)
-            guard (try? FileManager.default.moveItem(at: file.fileURL, to: held)) != nil else { return }
-            Task { @MainActor in
-                defer { try? FileManager.default.removeItem(at: held) }
-                // Only for a recording this iPhone has, and lacks the part of.
-                guard let r = LocalStore.shared.recordings[id], r.segments[index] == nil else { return }
-                let destination = AudioFiles.url(session: id, index: index)
-                try? FileManager.default.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
-                try? FileManager.default.removeItem(at: destination)
-                guard (try? FileManager.default.moveItem(at: held, to: destination)) != nil else { return }
-                Library.shared.watchSent(id, startedAt: r.startedAt, index: index)
-                Pipeline.shared.segmentArrived(id, startedAt: r.startedAt, index: index,
-                                               offset: max(0, recordedAt - r.startedAt.timeIntervalSince1970), duration: duration)
-            }
+            guard LateParts.hold(file.fileURL, session: id, index: index, recordedAt: recordedAt, duration: duration) else { return }
+            Task { @MainActor in LateParts.place(id) }
             return
         }
 

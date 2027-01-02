@@ -61,6 +61,7 @@ final class Pipeline {
             $0.heardAt = .now
         }
         nameFromCalendar(id)
+        LateParts.place(id)
         LiveActivities.shared.sync()
         changed()
         warmUp()
@@ -194,6 +195,7 @@ final class Pipeline {
             r.places = r.places?.filter { $0.at <= length + 30 }
         }
         if again { HandedOn.forget(id) }
+        LateParts.place(id)
         nameFromCalendar(id)
         PlaceNames.shared.lookUp()
         LiveActivities.shared.end(id)
@@ -305,6 +307,7 @@ final class Pipeline {
                     sendHeldNotices()
                 }
                 sendHeldNotices()
+                sendThoseThatWaitedEnough()
             } while rerun
             running = false
             // Out of sight and out of steps, with parts of a finished
@@ -587,6 +590,15 @@ final class Pipeline {
             guard !noticeWaits(r) else { continue }
             noticeHeld.remove(id)
             Notifier.shared.ready(id)
+        }
+    }
+
+    /// Waited a day for the rest from the watch: out with what there is,
+    /// the first time jotto runs after that.
+    private func sendThoseThatWaitedEnough() {
+        for r in store.recordings.values where r.status == "ready" && r.notifiedAt == nil
+            && r.askedForRestAt != nil && r.isWhole() {
+            Notifier.shared.ready(r.id)
         }
     }
 
@@ -910,7 +922,7 @@ final class Pipeline {
             // The on-device model is rate-limited in the background; a service isn't.
             let inFront = UIApplication.shared.applicationState != .background || Cloud.writes
             for r in all where r.polishedAt != nil && r.describedAt == nil && !r.titleByUser
-                && !r.isRecordOnly && !describeFailed.contains(r.id) && (inFront ? modelReady : r.notifiedAt == nil) {
+                && !r.isRecordOnly && !describeFailed.contains(r.id) && (inFront ? modelReady : r.notifiedAt == nil && (r.askedForRestAt == nil || modelReady)) {
                 return .describe(id: r.id)
             }
         }
@@ -1118,6 +1130,11 @@ final class Pipeline {
             defer { describingNow = nil }
             do {
                 let d = Cloud.writes ? try await Cloud.describe(paragraphs) : try await Describer.describe(paragraphs).plain
+                // More of it came meanwhile: written again from all of it.
+                guard store.recordings[id]?.polishedAt == r.polishedAt else {
+                    changed()
+                    return
+                }
                 store.update(id, startedAt: r.startedAt) {
                     // Named from the calendar: what the model would call
                     // it is offered first among the suggestions instead.

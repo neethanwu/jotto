@@ -27,9 +27,10 @@ enum Trimmer {
     }
 
     /// A recording that can be trimmed: finished, made on this iPhone (not
-    /// imported from the beta's server), with something heard in it.
+    /// imported from the beta's server), with something heard in it, and
+    /// none of it still to come from the watch.
     static func canTrim(_ r: LocalRecording) -> Bool {
-        r.isEnded && r.polishedAt != nil && r.imported == nil && length(r) > shortest * 2
+        r.isEnded && r.polishedAt != nil && r.imported == nil && length(r) > shortest * 2 && r.isWhole()
     }
 
     /// One audio file of the result: a part of the original, whole or cut.
@@ -150,6 +151,7 @@ enum Trimmer {
         out.askedToOpenAt = r.askedToOpenAt
         out.onPhone = r.onPhone
         out.trimmedFrom = id == r.id ? r.trimmedFrom : r.startedAt
+        if id == r.id { out.trimmedInPlace = true }
 
         out.marks = r.marks.filter { $0 >= a && $0 <= b }.map { $0 - a }
         let sections = (r.sections ?? []).compactMap { s -> LocalRecording.MarkedSection? in

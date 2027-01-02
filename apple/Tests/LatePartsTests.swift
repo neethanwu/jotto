@@ -96,6 +96,49 @@ struct LatePartsTests {
         #expect(!news7)
     }
 
+    /// Tidied before the stop and the rest came: the rest is tidied too.
+    @Test func theStopLeavesTheTextToTidyAgain() {
+        var r = presumed()
+        r.tidiedAt = r.polishedAt
+        _ = r.watchStopped(at: start.addingTimeInterval(240), segmentCount: 4)
+        #expect(r.tidiedAt == nil)
+    }
+
+    /// 1.4.0 closed it for being quiet and didn't say so.
+    @Test func oneClosedByAnEarlierJottoIsHandedOnAgain() {
+        var r = presumed()
+        r.presumedEnded = nil
+        let news = r.partArrived(part(2), at: start.addingTimeInterval(90_000))
+        #expect(news)
+        #expect(r.segmentCount == 3 && r.endedAt == start.addingTimeInterval(180) && r.notifiedAt == nil)
+    }
+
+    @Test func aTrimmedOneTakesNoMoreParts() {
+        var r = short()
+        #expect(!Trimmer.canTrim({ var n = r; n.heardAt = .now; return n }()))
+        r = Trimmer.cut(r, from: 10, to: 100, id: r.id).0
+        #expect(!r.takes(0) && !r.takes(7))
+        let before = r
+        let news = r.partArrived(part(7))
+        #expect(!news && r == before)
+    }
+
+    /// The part can come before word of its recording: it waits.
+    @Test func aPartOfAnUnknownRecordingIsKept() throws {
+        let id = UUID().uuidString.lowercased()
+        let file = URL.temporaryDirectory.appending(path: "\(id).m4a")
+        try AudioSamples.tone(at: file, seconds: 2)
+        #expect(LateParts.hold(file, session: id, index: 7, recordedAt: start.timeIntervalSince1970 + 420, duration: 2))
+        LateParts.place(id)
+        #expect(LateParts.held(id).map(\.index) == [7])
+        defer { LocalStore.shared.delete(id) }
+        LocalStore.shared.update(id, startedAt: start) { $0.recordOnly = true }
+        LateParts.place(id)
+        #expect(LateParts.held(id).isEmpty)
+        #expect(LocalStore.shared.recordings[id]?.segments[7]?.offset == 420)
+        try? FileManager.default.removeItem(at: AudioFiles.directory.appending(path: id))
+    }
+
     @Test func oneMadeOnThisIPhoneWaitsForNoWatch() {
         var r = presumed()
         r.onPhone = true
