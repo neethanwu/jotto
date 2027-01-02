@@ -76,32 +76,32 @@
         }
       }
     },
-    "%@ never arrived": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "有 %@未收到"
-          }
-        }
-      }
-    },
-    "%@ never reached your iPhone, so there are gaps": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "有 %@未传到你的 iPhone，转写文本有缺漏"
-          }
-        }
-      }
-    },
     "%@ on %@": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "%2$@有 %1$@"
+          }
+        }
+      }
+    },
+    "%@ still on your watch": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还有 %@在手表上"
+          }
+        }
+      }
+    },
+    "%@ still on your watch. Open jotto there to send the rest": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还有 %@在手表上，在手表上打开 jotto 即可传完"
           }
         }
       }
@@ -2792,6 +2792,16 @@
         }
       }
     },
+    "Keep jotto open near your iPhone to send sooner": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "靠近 iPhone 并保持 jotto 打开，传得更快"
+          }
+        }
+      }
+    },
     "Kept by watchOS": {
       "localizations": {
         "zh-Hans": {
@@ -4792,16 +4802,6 @@
         }
       }
     },
-    "Sends when iPhone is near": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone 靠近时自动发送"
-          }
-        }
-      }
-    },
     "Send…": {
       "localizations": {
         "zh-Hans": {
@@ -4928,6 +4928,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "从 %@ 开始 · 按住圆点停止录音"
+          }
+        }
+      }
+    },
+    "Some of this recording may still be on your watch. Open jotto there to send it.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这段录音可能还有一部分在手表上。在手表上打开 jotto 即可传完。"
           }
         }
       }
@@ -6168,6 +6178,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在等待网络连接。请保持 jotto 打开。"
+          }
+        }
+      }
+    },
+    "Waiting for your watch": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待手表传完"
           }
         }
       }

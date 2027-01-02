@@ -31,13 +31,48 @@ final class WatchTransfer: NSObject {
 
     /// Audio segment plus what the phone needs to upload it on its own.
     func sendSegment(_ segment: ClosedSegment, session: UUID, sessionStartedAt: Date) {
-        send(segment.url, kind: "audio", extra: [
+        let about: [String: Any] = [
             "session": session.uuidString.lowercased(),
             "sessionStartedAt": sessionStartedAt.timeIntervalSince1970,
             "index": segment.index,
             "offset": segment.startedAt.timeIntervalSince(sessionStartedAt),
             "duration": segment.endedAt.timeIntervalSince(segment.startedAt),
-        ])
+        ]
+        // Kept beside the audio until it has arrived, so a part whose
+        // transfer fails can be sent again (`sendStranded`).
+        if let data = try? JSONSerialization.data(withJSONObject: about) {
+            try? data.write(to: StrandedParts.note(for: segment.url), options: .atomic)
+        }
+        send(segment.url, kind: "audio", extra: about)
+    }
+
+    /// Parts still on this watch that nothing is sending: their transfer
+    /// failed, or the link wasn't up when they closed. WatchConnectivity
+    /// drops a failed transfer for good, and the recording had a gap while
+    /// its audio sat here. Looked for on activation, on coming to the
+    /// front, when the phone is back in reach, and every minute while
+    /// recording; never straight after a failure, so a transfer that keeps
+    /// failing isn't tried in a loop.
+    func sendStranded() {
+        let session = WCSession.default
+        guard session.activationState == .activated, settled else { return }
+        let sending = Set(session.outstandingFileTransfers.map(\.file.fileURL.lastPathComponent))
+        let found = StrandedParts.find(in: StrandedParts.directory, sending: sending, recording: Recorder.shared.currentSession)
+        guard !found.isEmpty else { return }
+        SpikeLog.shared.log("resend", "\(found.count) parts")
+        for part in found { send(part.url, kind: "audio", extra: part.about) }
+    }
+
+    /// Word of transfers that ended while jotto wasn't running comes just
+    /// after activation; until then a part that did arrive looks stranded.
+    @ObservationIgnored private var settled = false
+
+    private func settle() {
+        Task {
+            try? await Task.sleep(for: .seconds(5))
+            settled = true
+            sendStranded()
+        }
     }
 
     /// Tells the phone a recording started, so it can show it live.
@@ -238,6 +273,7 @@ extension WatchTransfer: WCSessionDelegate {
         Task { @MainActor in
             self.refreshPending()
             History.shared.phoneSent(sent)
+            if activationState == .activated { self.settle() }
         }
     }
 
@@ -300,6 +336,7 @@ extension WatchTransfer: WCSessionDelegate {
         Task { @MainActor in
             self.refreshPending()
             if reachable, let reason = self.wakeWanted { self.wakePhone("\(reason), back in reach") }
+            if reachable { self.sendStranded() }
         }
     }
 
@@ -312,6 +349,7 @@ extension WatchTransfer: WCSessionDelegate {
         } else {
             // The phone owns the audio now; free watch storage.
             try? FileManager.default.removeItem(at: url)
+            try? FileManager.default.removeItem(at: StrandedParts.note(for: url))
             if meta["kind"] as? String == "audio" { wake = "part \(meta["index"] as? Int ?? -1)" }
         }
         let othersLeft = session.outstandingFileTransfers.contains { $0 !== fileTransfer }

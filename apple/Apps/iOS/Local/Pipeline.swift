@@ -61,6 +61,7 @@ final class Pipeline {
             $0.heardAt = .now
         }
         nameFromCalendar(id)
+        LateParts.place(id)
         LiveActivities.shared.sync()
         changed()
         warmUp()
@@ -111,23 +112,18 @@ final class Pipeline {
             try? FileManager.default.removeItem(at: AudioFiles.url(session: id, index: index))
             return
         }
+        var again = false
         store.update(id, startedAt: startedAt) { r in
             stampMode(&r)
             r.heardAt = .now
-            if r.segments[index] == nil {
-                var segment = LocalSegment(index: index, offset: offset, duration: duration)
-                // Record only: the part is done as soon as it's here, with
-                // no words to wait for.
-                if r.isRecordOnly { segment.phrases = [] }
-                r.segments[index] = segment
-                // A part that arrives after the rest was cleaned up (the
-                // watch was out of reach): clean up again with it.
-                if r.polishedAt != nil {
-                    r.polishedAt = nil
-                    r.tidiedAt = nil
-                }
-            }
+            var segment = LocalSegment(index: index, offset: offset, duration: duration)
+            // Record only: the part is done as soon as it's here, with
+            // no words to wait for.
+            if r.isRecordOnly { segment.phrases = [] }
+            again = r.partArrived(segment)
         }
+        if again { HandedOn.forget(id) }
+        if store.recordings[id]?.isEnded == false { Library.shared.reopened(id) }
         if finishing != nil { finishTotal += 1 }
         noteIfWaited(id)
         PlaceTracker.shared.partArrived(index)
@@ -179,16 +175,18 @@ final class Pipeline {
         if let start = openSections.removeValue(forKey: id) {
             markedSection(id, startedAt: startedAt, start: start, end: min(endedAt.timeIntervalSince(startedAt), start + Self.sectionLimit))
         }
+        var again = false
         store.update(id, startedAt: startedAt) { r in
             stampMode(&r)
-            r.endedAt = endedAt
-            r.segmentCount = segmentCount
+            again = r.watchStopped(at: endedAt, segmentCount: segmentCount)
             r.heardAt = .now
             // Places marked after the stop came in late (the stop reached
             // this iPhone after a while) and aren't where it was said.
             let length = endedAt.timeIntervalSince(startedAt)
             r.places = r.places?.filter { $0.at <= length + 30 }
         }
+        if again { HandedOn.forget(id) }
+        LateParts.place(id)
         nameFromCalendar(id)
         PlaceNames.shared.lookUp()
         LiveActivities.shared.end(id)
@@ -300,6 +298,7 @@ final class Pipeline {
                     sendHeldNotices()
                 }
                 sendHeldNotices()
+                sendThoseThatWaitedEnough()
             } while rerun
             running = false
             // Out of sight and out of steps, with parts of a finished
@@ -585,6 +584,15 @@ final class Pipeline {
         }
     }
 
+    /// Waited a day for the rest from the watch: out with what there is,
+    /// the first time jotto runs after that.
+    private func sendThoseThatWaitedEnough() {
+        for r in store.recordings.values where r.status == "ready" && r.notifiedAt == nil
+            && r.askedForRestAt != nil && r.isWhole() {
+            Notifier.shared.ready(r.id)
+        }
+    }
+
     /// Out of sight with no recording going on and nothing to hear: the
     /// speech model is let go, so iOS has less reason to close jotto.
     func letGoOfModelIfIdle() {
@@ -784,6 +792,7 @@ final class Pipeline {
             store.update(r.id, startedAt: r.startedAt) {
                 $0.endedAt = r.startedAt.addingTimeInterval(lastPart)
                 $0.segmentCount = r.segments.count
+                $0.presumedEnded = true
             }
             Library.shared.watchFinished(r.id, startedAt: r.startedAt, endedAt: r.startedAt.addingTimeInterval(lastPart),
                                          segmentCount: r.segments.count)
@@ -792,7 +801,7 @@ final class Pipeline {
         }
     }
 
-    static let abandonedAfter: TimeInterval = 30 * 60
+    nonisolated static let abandonedAfter: TimeInterval = 30 * 60
 
     /// Bump when `Paragraphs` lays text out differently.
     private static let layoutVersion = 3
@@ -904,7 +913,7 @@ final class Pipeline {
             // The on-device model is rate-limited in the background; a service isn't.
             let inFront = UIApplication.shared.applicationState != .background || Cloud.writes
             for r in all where r.polishedAt != nil && r.describedAt == nil && !r.titleByUser
-                && !r.isRecordOnly && !describeFailed.contains(r.id) && (inFront ? modelReady : r.notifiedAt == nil) {
+                && !r.isRecordOnly && !describeFailed.contains(r.id) && (inFront ? modelReady : r.notifiedAt == nil && (r.askedForRestAt == nil || modelReady)) {
                 return .describe(id: r.id)
             }
         }
@@ -1112,6 +1121,11 @@ final class Pipeline {
             defer { describingNow = nil }
             do {
                 let d = Cloud.writes ? try await Cloud.describe(paragraphs) : try await Describer.describe(paragraphs).plain
+                // More of it came meanwhile: written again from all of it.
+                guard store.recordings[id]?.polishedAt == r.polishedAt else {
+                    changed()
+                    return
+                }
                 store.update(id, startedAt: r.startedAt) {
                     // Named from the calendar: what the model would call
                     // it is offered first among the suggestions instead.

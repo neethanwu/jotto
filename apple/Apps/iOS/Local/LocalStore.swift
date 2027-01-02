@@ -16,7 +16,13 @@ final class LocalStore {
         let decoder = JSONDecoder()
         let files = (try? FileManager.default.contentsOfDirectory(at: Self.directory, includingPropertiesForKeys: nil)) ?? []
         for url in files where url.pathExtension == "json" {
-            if let data = try? Data(contentsOf: url), let r = try? decoder.decode(LocalRecording.self, from: data) {
+            if let data = try? Data(contentsOf: url), var r = try? decoder.decode(LocalRecording.self, from: data) {
+                // Up to 1.4.0 parts given up on still counted as missing
+                // after they came, and ones the watch told of later, at
+                // its stop, never did.
+                if r.polishedAt != nil, r.imported == nil, let count = r.segmentCount {
+                    r.missing = max(0, count - r.segments.count)
+                }
                 recordings[r.id] = r
             }
         }

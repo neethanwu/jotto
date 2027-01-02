@@ -1025,7 +1025,7 @@ struct TimelineRow: View {
                         .lineSpacing(3)
                 }
                 if entry.missing > 0 {
-                    Text("\(Format.plural(entry.missing, .part)) never arrived")
+                    Text("\(Format.plural(entry.missing, .part)) still on your watch")
                         .font(.metaSmall)
                         .foregroundStyle(Color.jText3)
                 }

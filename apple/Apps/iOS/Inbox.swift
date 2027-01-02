@@ -237,20 +237,37 @@ extension Inbox: WCSessionDelegate {
             try? FileManager.default.createDirectory(
                 at: destination.deletingLastPathComponent(), withIntermediateDirectories: true
             )
-            try? FileManager.default.removeItem(at: destination)
-            do {
-                try FileManager.default.moveItem(at: file.fileURL, to: destination)
-            } catch {
-                PhoneLog.shared.later("wc_file_move_failed", error.localizedDescription)
-                return
+            // Here already, or the number now belongs to a part kept by a
+            // trim: that audio stays, and this is a second copy.
+            let had = FileManager.default.fileExists(atPath: destination.path)
+            if !had {
+                do {
+                    try FileManager.default.moveItem(at: file.fileURL, to: destination)
+                } catch {
+                    PhoneLog.shared.later("wc_file_move_failed", error.localizedDescription)
+                    return
+                }
             }
             Task { @MainActor in
+                if let r = LocalStore.shared.recordings[segment.session], !r.takes(segment.index) {
+                    if !had { try? FileManager.default.removeItem(at: destination) }
+                    return
+                }
                 Library.shared.watchSent(segment.session, startedAt: segment.sessionStartedAt, index: segment.index)
                 Pipeline.shared.segmentArrived(
                     segment.session, startedAt: segment.sessionStartedAt,
                     index: segment.index, offset: segment.offset, duration: segment.duration
                 )
             }
+            return
+        }
+
+        // Left behind by jotto 1.4.0 or before on the watch, which didn't
+        // keep what goes with a part: placed by when it was recorded.
+        if meta["kind"] as? String == "audio", let id = meta["session"] as? String, let index = meta["index"] as? Int,
+           let recordedAt = meta["recordedAt"] as? Double, let duration = meta["duration"] as? Double {
+            guard LateParts.hold(file.fileURL, session: id, index: index, recordedAt: recordedAt, duration: duration) else { return }
+            Task { @MainActor in LateParts.place(id) }
             return
         }
 

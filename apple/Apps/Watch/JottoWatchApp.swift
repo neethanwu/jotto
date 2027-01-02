@@ -37,7 +37,10 @@ struct JottoWatchApp: App {
         }
         .onChange(of: scenePhase) { _, phase in
             recorder.lifecycle("\(phase)")
-            if phase == .active { recorder.resumeIfInterrupted() }
+            if phase == .active {
+                recorder.resumeIfInterrupted()
+                WatchTransfer.shared.sendStranded()
+            }
         }
     }
 }
