@@ -43,12 +43,16 @@ final class Notifier: NSObject {
     func ready(_ id: String) {
         let store = LocalStore.shared
         guard AppConfig.shared.notifiesWhenReady, let r = store.recordings[id],
-              r.notifiedAt == nil, r.imported == nil, let ended = r.endedAt else { return }
+              r.notifiedAt == nil, r.imported == nil, let ended = r.endedAt,
+              // A last part can land while the title is being written.
+              r.status == "ready" else { return }
         guard r.isWhole() else { return askForRest(r, ended: ended) }
         store.update(id, startedAt: r.startedAt) { $0.notifiedAt = .now }
         // By when the watch last sent some of it: the last parts can come
         // the morning after, and that is when it's ready.
-        guard Date.now.timeIntervalSince(max(ended, r.heardAt ?? ended)) < Self.freshFor else { return }
+        // One that waited a day for the rest goes out with what there is.
+        guard (r.awaitsWatch && r.askedForRestAt != nil)
+            || Date.now.timeIntervalSince(max(ended, r.heardAt ?? ended)) < Self.freshFor else { return }
 
         let content = UNMutableNotificationContent()
         content.title = r.title ?? String(localized: "Recording ready")

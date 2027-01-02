@@ -49,8 +49,9 @@ enum AudioJoiner {
             let lead = next == 0 && held == nil ? 0 : source.priming / size
             var base = Int64((part.offset * format.mSampleRate / Double(size)).rounded()) + (priming - source.priming) / size
             // The part before ends within this one's first packet: this one
-            // has it. Any longer, and this part starts that much later, so
-            // nothing recorded is lost.
+            // has it (at most one packet, 64 ms at 16 kHz; keeping both
+            // would make a long recording drift). Any longer, and this part
+            // starts that much later, so no more than that is lost.
             let free = next + (held == nil ? 0 : 1)
             if base + lead < free - 1 { base = free - 1 - lead }
             if let last = held, base + lead >= free { try write([last], to: output, at: &next) }

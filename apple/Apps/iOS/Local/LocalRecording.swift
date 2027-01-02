@@ -55,6 +55,9 @@ struct LocalRecording: Codable, Identifiable, Hashable {
     /// half an hour (`Pipeline.closeAbandoned`). It may still be recording,
     /// out of reach. Optional so recordings saved earlier still load.
     var presumedEnded: Bool?
+    /// Trimmed in place: its parts are numbered and timed afresh, so one
+    /// the watch still sends has no place in it.
+    var trimmedInPlace: Bool?
     /// When the notice went out saying some of it is still on the watch.
     var askedForRestAt: Date?
     /// The transcript as the test server made it, for recordings imported
@@ -99,11 +102,17 @@ struct LocalRecording: Codable, Identifiable, Hashable {
     }
     static let restIsExpectedFor: TimeInterval = 86_400
 
+    /// Whether a part with this number is still wanted.
+    func takes(_ index: Int) -> Bool { trimmedInPlace != true && segments[index] == nil }
+
     /// A part has come from the watch (or this iPhone's microphone).
     /// Returns whether it is news to a recording already written out
     /// without it, which then has to be handed on again.
     mutating func partArrived(_ segment: LocalSegment, at now: Date = .now) -> Bool {
-        guard segments[segment.index] == nil else { return false }
+        guard takes(segment.index) else { return false }
+        // More than it was thought to have: closed for being quiet by
+        // 1.4.0 or before, which didn't say so.
+        if isEnded, onPhone != true, imported == nil, let count = segmentCount, segments.count >= count { presumedEnded = true }
         let wasAwaited = awaitsWatch
         segments[segment.index] = segment
         if let count = segmentCount, missing > 0 { missing = max(0, count - segments.count) }
@@ -139,6 +148,7 @@ struct LocalRecording: Codable, Identifiable, Hashable {
         if missing > 0 { missing = max(0, count - segments.count) }
         guard wasPresumed else { return false }
         polishedAt = nil
+        tidiedAt = nil
         askedForRestAt = nil
         startOver()
         return true

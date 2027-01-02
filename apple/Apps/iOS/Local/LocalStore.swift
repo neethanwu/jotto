@@ -18,8 +18,11 @@ final class LocalStore {
         for url in files where url.pathExtension == "json" {
             if let data = try? Data(contentsOf: url), var r = try? decoder.decode(LocalRecording.self, from: data) {
                 // Up to 1.4.0 parts given up on still counted as missing
-                // after they came.
-                if r.missing > 0, let count = r.segmentCount { r.missing = min(r.missing, max(0, count - r.segments.count)) }
+                // after they came, and ones the watch told of later, at
+                // its stop, never did.
+                if r.polishedAt != nil, r.imported == nil, let count = r.segmentCount {
+                    r.missing = max(0, count - r.segments.count)
+                }
                 recordings[r.id] = r
             }
         }
