@@ -62,6 +62,7 @@ struct TranscriptView: View {
     @State private var scrolledToStart = false
     @State private var pickingLanguages = false
     @State private var trimming = false
+    @State private var jumping = false
     /// Where each paragraph starts and ends in the body, for scrolling to it.
     @State private var spans: [Tab: [Int: TranscriptBodyView.Span]] = [:]
     /// Where things are on screen, kept outside SwiftUI's state so that
@@ -175,7 +176,7 @@ struct TranscriptView: View {
         .background(Color.jBg)
         .overlay(alignment: .bottom) {
             if let detail {
-                PlayerBar(player: player, hasAudio: !detail.segments.isEmpty)
+                PlayerBar(player: player, hasAudio: !detail.segments.isEmpty) { jumping = true }
                     .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: {
                         where_.playerTop = $0 + PlayerBar.lead
                     }
@@ -199,6 +200,9 @@ struct TranscriptView: View {
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .drawer(isPresented: $sharing) {
             if let detail { SendPanel(detail: detail, title: title(detail)) }
+        }
+        .drawer(isPresented: $jumping) {
+            if let detail { JumpDrawer(player: player, detail: detail) }
         }
         // The title is always the field; focusing it is what starts a rename.
         .onChange(of: titleFocused) { _, focused in
@@ -1422,6 +1426,8 @@ struct HighlightChip: View {
 struct PlayerBar: View {
     let player: RecordingPlayer
     let hasAudio: Bool
+    /// The time was tapped, on a recording long enough to need it.
+    let jump: () -> Void
     /// Room above the pill, where the text fades out under it.
     static let lead: CGFloat = 28
     /// From the bottom of the screen to the top of the pill.
@@ -1447,11 +1453,27 @@ struct PlayerBar: View {
                 Waveform(player: player)
 
                 HStack(spacing: 8) {
-                    Text(Format.clock(player.time))
-                        .font(.metaSmall)
-                        .foregroundStyle(Color.jText3)
-                        .fixedSize()
-                        .frame(minWidth: 36, alignment: .trailing)
+                    if player.duration >= JumpDrawer.from {
+                        Button(action: jump) {
+                            Text(Format.clock(player.time))
+                                .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                                .foregroundStyle(Color.jText)
+                                .fixedSize()
+                                .padding(.horizontal, 11)
+                                .frame(minWidth: 46)
+                                .frame(height: 36)
+                                .background(Color.jSheetFill, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Jump to a time")
+                        .accessibilityValue(Format.clock(player.time))
+                    } else {
+                        Text(Format.clock(player.time))
+                            .font(.metaSmall)
+                            .foregroundStyle(Color.jText3)
+                            .fixedSize()
+                            .frame(minWidth: 36, alignment: .trailing)
+                    }
                     Button(action: player.cycleRate) {
                         Text(rateLabel)
                             .font(.system(size: 13, weight: .semibold).monospacedDigit())
