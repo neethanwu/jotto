@@ -768,7 +768,7 @@ private struct FrontWatch: View {
             }
             .frame(width: 160)
             .position(x: 201, y: 230)
-            Text(holding ? String(localized: "Let go to keep recording") : String(localized: "Hold the dot to stop"))
+            Text(holding ? String(localized: "Let go to keep recording") : String(localized: "Tap to pause · hold to stop"))
                 .font(.system(size: 10, weight: holding ? .semibold : .medium))
                 .foregroundStyle(holding ? Color.ink50 : Color.ink500)
                 .fixedSize()

@@ -10,7 +10,10 @@ enum WatchFace {
 
     struct State {
         /// Set while a recording is going.
+        /// Moved on by its pauses, so a timer from it counts what was recorded.
         var recordingSince: Date?
+        /// Seconds recorded, while it's paused.
+        var pausedLength: Double?
         var todayCount = 0
         var todaySeconds: Double = 0
     }
@@ -25,6 +28,7 @@ enum WatchFace {
         let isToday = day.map { Calendar.current.isDateInToday(Date(timeIntervalSince1970: $0)) } ?? false
         return State(
             recordingSince: since.map(Date.init(timeIntervalSince1970:)),
+            pausedLength: d.object(forKey: "pausedLength") as? Double,
             todayCount: isToday ? d.integer(forKey: "todayCount") : 0,
             todaySeconds: isToday ? d.double(forKey: "todaySeconds") : 0
         )
@@ -37,9 +41,16 @@ enum WatchFace {
         } else {
             d.removeObject(forKey: "recordingSince")
         }
+        if let paused = state.pausedLength { d.set(paused, forKey: "pausedLength") } else { d.removeObject(forKey: "pausedLength") }
         d.set(state.todayCount, forKey: "todayCount")
         d.set(state.todaySeconds, forKey: "todaySeconds")
         d.set(Date.now.timeIntervalSince1970, forKey: "todayDay")
+    }
+
+    /// "38:12", or "1:02:03".
+    static func clock(_ seconds: Double) -> String {
+        let s = max(0, Int(seconds))
+        return s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) : String(format: "%d:%02d", s / 60, s % 60)
     }
 
     /// "4 today · 3 h 18", or "Nothing yet today".

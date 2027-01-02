@@ -26,6 +26,11 @@ struct JottoWatchApp: App {
                         // A recording already some minutes in (`JOTTO_AUTOSTART_AGO=255`),
                         // and the star just pressed (`JOTTO_AUTOMARK=1`).
                         if let ago = env["JOTTO_AUTOSTART_AGO"].flatMap(Double.init) { recorder.backdate(ago) }
+                        // Paused a few seconds later (`JOTTO_AUTOPAUSE=4`).
+                        if let after = env["JOTTO_AUTOPAUSE"].flatMap(Double.init) {
+                            try? await Task.sleep(for: .seconds(after))
+                            recorder.pause()
+                        }
                         if env["JOTTO_AUTOMARK"] != nil {
                             // Once the level bars have filled.
                             try? await Task.sleep(for: .seconds(3.5))

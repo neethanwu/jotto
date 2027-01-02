@@ -30,12 +30,14 @@ final class WatchTransfer: NSObject {
     }
 
     /// Audio segment plus what the phone needs to upload it on its own.
-    func sendSegment(_ segment: ClosedSegment, session: UUID, sessionStartedAt: Date) {
+    func sendSegment(_ segment: ClosedSegment, session: UUID, sessionStartedAt: Date, offset: TimeInterval) {
         let about: [String: Any] = [
             "session": session.uuidString.lowercased(),
             "sessionStartedAt": sessionStartedAt.timeIntervalSince1970,
             "index": segment.index,
-            "offset": segment.startedAt.timeIntervalSince(sessionStartedAt),
+            "offset": offset,
+            // By the clock, which an offset without the pauses can't say.
+            "until": segment.endedAt.timeIntervalSince1970,
             "duration": segment.endedAt.timeIntervalSince(segment.startedAt),
         ]
         // Kept beside the audio until it has arrived, so a part whose
@@ -117,16 +119,29 @@ final class WatchTransfer: NSObject {
         ])
     }
 
+    /// Tells the phone the recording was paused or resumed. Like the start,
+    /// it goes at once too while the phone is in reach.
+    func sendPause(session: UUID, time: RecordedTime) {
+        guard WCSession.default.activationState == .activated else { return }
+        let about = time.message.merging([
+            "session": session.uuidString.lowercased(),
+            "sessionStartedAt": time.startedAt.timeIntervalSince1970,
+        ]) { $1 }
+        WCSession.default.transferUserInfo(about.merging(["kind": "pause"]) { $1 })
+        guard WCSession.default.isReachable else { return }
+        Self.sendWake(time.isPaused ? "paused" : "resumed", extra: about)
+    }
+
     /// Tells the phone the recording ended. `transferUserInfo` is queued and
     /// guaranteed like file transfers, and may arrive before the last segment.
-    func sendFinish(session: UUID, startedAt: Date, endedAt: Date, segmentCount: Int) {
-        WCSession.default.transferUserInfo([
+    func sendFinish(session: UUID, time: RecordedTime, endedAt: Date, segmentCount: Int) {
+        WCSession.default.transferUserInfo(time.message.merging([
             "kind": "finish",
             "session": session.uuidString.lowercased(),
-            "sessionStartedAt": startedAt.timeIntervalSince1970,
+            "sessionStartedAt": time.startedAt.timeIntervalSince1970,
             "endedAt": endedAt.timeIntervalSince1970,
             "segmentCount": segmentCount,
-        ])
+        ]) { $1 })
         SpikeLog.shared.log("finish_sent", "\(session.uuidString) segments=\(segmentCount)")
     }
 
@@ -273,7 +288,11 @@ extension WatchTransfer: WCSessionDelegate {
         Task { @MainActor in
             self.refreshPending()
             History.shared.phoneSent(sent)
-            if activationState == .activated { self.settle() }
+            if activationState == .activated {
+                self.settle()
+                // Resumed as jotto was opened, before this link was up.
+                Recorder.shared.tellPauses()
+            }
         }
     }
 
@@ -285,9 +304,18 @@ extension WatchTransfer: WCSessionDelegate {
         if message["kind"] as? String == "start" {
             let reply = Reply(send: replyHandler)
             Task { @MainActor in
-                Recorder.shared.start()
-                reply.send(Recorder.shared.sessionInfo)
+                // One paused here carries on, as the Action Button does.
+                if Recorder.shared.state == .paused { Recorder.shared.resume() } else { Recorder.shared.start() }
+                // The microphone wouldn't start: the phone records instead.
+                reply.send(Recorder.shared.state == .paused ? ["ok": false] : Recorder.shared.sessionInfo)
             }
+            return
+        }
+        // Paused or resumed from the phone, live only: queued, it could
+        // pause a recording long after it was meant to.
+        if let kind = message["kind"] as? String, kind == "pause" || kind == "resume", let id = message["session"] as? String {
+            let reply = Reply(send: replyHandler)
+            Task { @MainActor in reply.send(Recorder.shared.pauseFromPhone(session: id, paused: kind == "pause")) }
             return
         }
         let command = (message["kind"] as? String, message["session"] as? String)

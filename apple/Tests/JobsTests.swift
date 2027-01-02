@@ -140,4 +140,15 @@ struct JobsTests {
         #expect(r.recordOnly == nil)
         #expect(!r.isRecordOnly)
     }
+
+    // MARK: Pause & resume
+
+    @Test func liveActivityContentStatePausedDefaultsNilAndRoundTrips() throws {
+        let active = RecordingActivity.ContentState()
+        #expect(active.paused == nil)
+        var paused = RecordingActivity.ContentState()
+        paused.paused = true
+        let decoded = try JSONDecoder().decode(RecordingActivity.ContentState.self, from: JSONEncoder().encode(paused))
+        #expect(decoded.paused == true)
+    }
 }

@@ -70,6 +70,7 @@ final class SegmentWriter: @unchecked Sendable {
     init(
         directory: URL,
         sessionID: UUID,
+        from firstIndex: Int = 0,
         cutAfter: TimeInterval = SegmentWriter.cutAfter,
         cutBy: TimeInterval = SegmentWriter.cutBy,
         onSegmentClosed: @escaping @Sendable (ClosedSegment) -> Void,
@@ -77,6 +78,7 @@ final class SegmentWriter: @unchecked Sendable {
     ) {
         self.directory = directory
         self.sessionID = sessionID
+        self.nextIndex = firstIndex
         self.cutAfter = cutAfter
         self.cutBy = cutBy
         self.onSegmentClosed = onSegmentClosed

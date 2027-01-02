@@ -111,11 +111,12 @@ private struct RecordingScreen: View {
     @State private var dim = false
     @State private var holding = false
     @State private var ring: CGFloat = 0
-    @State private var pressedAt: Date?
+    @State private var pressTask: Task<Void, Never>?
+    @State private var ringShown = false
     @State private var justMarked = false
-    @State private var hintFlash = false
 
     private static let holdDuration: TimeInterval = 1
+    private static let tapTime: TimeInterval = 0.2
 
     var body: some View {
         GeometryReader { geo in
@@ -123,17 +124,20 @@ private struct RecordingScreen: View {
             let scale = min(1, geo.size.width / 208)
             VStack(spacing: 0) {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
-                    Text(clock(since: recorder.startedAt, now: context.date))
+                    Text(clock(seconds: recorder.elapsed(at: context.date)))
                         .font(.system(size: 46 * scale, weight: .medium).monospacedDigit())
                         .tracking(-0.9)
+                        .foregroundStyle(recorder.state == .paused ? Color.ink400 : Color.ink50)
                         .minimumScaleFactor(0.6)
                         .lineLimit(1)
                 }
 
-                LevelBars(levels: recorder.levels)
+                LevelBars(levels: recorder.levels, still: recorder.state == .paused)
                     .frame(height: 22 * scale)
+                    .opacity(recorder.state == .paused ? 0.35 : 1)
                     .padding(.horizontal, 8)
-                    .padding(.top, 2)
+                    // Clear of the ring round the dot while it's held.
+                    .padding(.bottom, 3)
 
                 Spacer(minLength: 2)
 
@@ -147,8 +151,8 @@ private struct RecordingScreen: View {
                 .padding(.horizontal, 14 * scale)
 
                 Text(hint)
-                    .font(.system(size: 11, weight: holding ? .semibold : .medium))
-                    .foregroundStyle(holding || hintFlash ? Color.ink50 : Color.ink500)
+                    .font(.system(size: 11, weight: holding || recorder.state == .paused ? .semibold : .medium))
+                    .foregroundStyle(holding || recorder.state == .paused ? Color.ink50 : Color.ink500)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .padding(.top, 6)
@@ -177,18 +181,19 @@ private struct RecordingScreen: View {
     // MARK: Status line
 
     private var status: some View {
-        HStack(spacing: 5) {
-            Circle().fill(Color.live).frame(width: 7, height: 7)
+        let paused = recorder.state == .paused || recorder.state == .interrupted
+        return HStack(spacing: 5) {
+            Circle().fill(paused ? Color.ink400 : Color.live).frame(width: 7, height: 7)
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 Text(statusText(now: context.date))
             }
         }
         .font(.system(size: 15, weight: .semibold).monospacedDigit())
-        .foregroundStyle(Color.live)
+        .foregroundStyle(paused ? Color.ink400 : Color.live)
     }
 
     private func statusText(now: Date) -> String {
-        if recorder.state == .interrupted { return String(localized: "Paused") }
+        if recorder.state == .interrupted || recorder.state == .paused { return String(localized: "Paused") }
         if justMarked { return String(localized: "Marked · \(recorder.marks)") }
         if let begin = recorder.sectionStartedAt { return String(localized: "Section \(clock(since: begin, now: now))") }
         return String(localized: "recording.inProgress", defaultValue: "Recording")
@@ -196,10 +201,10 @@ private struct RecordingScreen: View {
 
     private var hint: String {
         if holding { return String(localized: "Let go to keep recording") }
-        if hintFlash { return String(localized: "Hold the dot to stop") }
+        if recorder.state == .paused { return String(localized: "Tap to resume · hold to stop") }
         if recorder.state == .interrupted { return String(localized: "Paused by another app") }
         if recorder.sectionStartedAt != nil { return String(localized: "Tap [ ] to end the section") }
-        return String(localized: "Hold the dot to stop")
+        return String(localized: "Tap to pause · hold to stop")
     }
 
     // MARK: Controls
@@ -215,8 +220,8 @@ private struct RecordingScreen: View {
                 .background(justMarked ? Color.live : Color.ink800, in: Circle())
         }
         .buttonStyle(.plain)
-        .opacity(holding ? 0.35 : 1)
-        .disabled(holding)
+        .opacity(holding || recorder.state == .paused ? 0.35 : 1)
+        .disabled(holding || recorder.state == .paused)
         // Double tap marks too; stopping stays on the dot.
         .handGestureShortcut(.primaryAction)
         .accessibilityLabel("Mark this moment")
@@ -232,22 +237,38 @@ private struct RecordingScreen: View {
                 .background(open ? Color.live : Color.ink800, in: Circle())
         }
         .buttonStyle(.plain)
-        .opacity(holding ? 0.35 : 1)
-        .disabled(holding)
+        .opacity(holding || recorder.state == .paused ? 0.35 : 1)
+        .disabled(holding || recorder.state == .paused)
         .accessibilityLabel(open ? String(localized: "End section") : String(localized: "Start section"))
     }
 
     private func dot(size: CGFloat) -> some View {
-        ZStack {
-            Circle()
-                .fill(Color.live)
-                .frame(width: holding ? size * 0.95 : size, height: holding ? size * 0.95 : size)
-                .opacity(holding ? 1 : dim ? 0.7 : 1)
-                .animation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true), value: dim)
+        let paused = recorder.state == .paused || recorder.state == .interrupted
+        return ZStack {
+            // Two circles: the breathing never ends, and carried over to the
+            // grey one it left it invisible.
+            if paused {
+                Circle().fill(Color.ink800)
+                    .frame(width: holding ? size * 0.95 : size, height: holding ? size * 0.95 : size)
+                    .transition(.identity)
+            } else {
+                Circle().fill(Color.live)
+                    .frame(width: holding ? size * 0.95 : size, height: holding ? size * 0.95 : size)
+                    .opacity(holding ? 1 : dim ? 0.7 : 1)
+                    .animation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true), value: dim)
+                    .transition(.identity)
+            }
             RoundedRectangle(cornerRadius: size * 0.0625)
                 .fill(Color.ink50)
                 .frame(width: size * 0.275, height: size * 0.275)
                 .opacity(holding ? 1 : 0)
+            HStack(spacing: size * 0.1) {
+                ForEach(0..<2, id: \.self) { _ in
+                    RoundedRectangle(cornerRadius: size * 0.03).fill(Color.ink50)
+                        .frame(width: size * 0.1, height: size * 0.32)
+                }
+            }
+            .opacity(paused && !holding ? 1 : 0)
             Group {
                 Circle().stroke(Color.ink50.opacity(0.18), lineWidth: 3).opacity(holding ? 1 : 0)
                 Circle()
@@ -259,48 +280,51 @@ private struct RecordingScreen: View {
         }
         .frame(width: size, height: size)
         .contentShape(Circle())
+        // Let go once the ring had appeared: that was a hold, called off.
+        .onTapGesture { if !ringShown { recorder.togglePause() } }
         .onLongPressGesture(minimumDuration: Self.holdDuration, maximumDistance: 40) {
             recorder.stop()
         } onPressingChanged: { pressing in
             pressed(pressing)
         }
         .accessibilityElement()
-        .accessibilityLabel("Stop recording")
+        .accessibilityLabel(paused ? String(localized: "Resume recording") : String(localized: "Pause recording"))
+        .accessibilityHint("Hold for a second to stop")
         .accessibilityAddTraits(.isButton)
-        .accessibilityAction { recorder.stop() }
+        .accessibilityAction { recorder.togglePause() }
+        .accessibilityAction(named: "Stop recording") { recorder.stop() }
     }
 
+    /// The ring waits a moment, so a tap that pauses doesn't flash it.
     private func pressed(_ pressing: Bool) {
+        pressTask?.cancel()
         if pressing {
-            pressedAt = .now
-            WKInterfaceDevice.current().play(.click)
-            withAnimation(.easeOut(duration: 0.12)) { holding = true }
-            withAnimation(.linear(duration: Self.holdDuration)) { ring = 1 }
+            ringShown = false
+            pressTask = Task {
+                try? await Task.sleep(for: .seconds(Self.tapTime))
+                guard !Task.isCancelled else { return }
+                ringShown = true
+                WKInterfaceDevice.current().play(.click)
+                withAnimation(.easeOut(duration: 0.12)) { holding = true }
+                withAnimation(.linear(duration: Self.holdDuration - Self.tapTime)) { ring = 1 }
+            }
         } else {
-            let wasTap = pressedAt.map { Date.now.timeIntervalSince($0) < 0.25 } ?? false
-            pressedAt = nil
             withAnimation(.easeOut(duration: 0.2)) {
                 holding = false
                 ring = 0
             }
-            if wasTap { flashHint() }
         }
     }
 
-    /// A tap on the dot is someone trying to stop: say how.
-    private func flashHint() {
-        hintFlash = true
-        Task {
-            try? await Task.sleep(for: .seconds(1.5))
-            hintFlash = false
-        }
-    }
-
-    private func clock(since start: Date?, now: Date) -> String {
-        let s = max(0, Int(now.timeIntervalSince(start ?? now)))
+    private func clock(seconds: TimeInterval) -> String {
+        let s = max(0, Int(seconds))
         return s >= 3600
             ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
             : String(format: "%d:%02d", s / 60, s % 60)
+    }
+
+    private func clock(since start: Date?, now: Date) -> String {
+        clock(seconds: now.timeIntervalSince(start ?? now))
     }
 }
 
@@ -338,6 +362,8 @@ private struct Brackets: Shape {
 /// 30 thin bars, oldest dim on the left, the newest orange on the right.
 private struct LevelBars: View {
     let levels: [Float]
+    /// Paused: nothing is being heard, so nothing is orange.
+    var still = false
 
     var body: some View {
         GeometryReader { geo in
@@ -345,7 +371,7 @@ private struct LevelBars: View {
                 ForEach(Array(levels.enumerated()), id: \.offset) { i, level in
                     let age = Double(i) / Double(max(1, levels.count - 1))
                     Capsule()
-                        .fill(i == levels.count - 1 ? Color.live : Color.white.opacity(0.25 + 0.75 * age))
+                        .fill(i == levels.count - 1 && !still ? Color.live : Color.white.opacity(0.25 + 0.75 * age))
                         .frame(width: 2, height: max(2, CGFloat(level) * geo.size.height))
                         .frame(maxWidth: .infinity)
                 }

@@ -57,7 +57,7 @@ enum LateParts {
             guard (try? fm.moveItem(at: part.url, to: destination)) != nil else { continue }
             Library.shared.watchSent(id, startedAt: r.startedAt, index: part.index)
             Pipeline.shared.segmentArrived(id, startedAt: r.startedAt, index: part.index,
-                                           offset: max(0, part.recordedAt - r.startedAt.timeIntervalSince1970), duration: part.duration)
+                                           offset: r.time.offset(of: Date(timeIntervalSince1970: part.recordedAt)), duration: part.duration)
         }
     }
 }

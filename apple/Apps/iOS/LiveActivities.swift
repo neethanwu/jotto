@@ -91,6 +91,24 @@ final class LiveActivities {
         Task { await Self.push(id, state) }
     }
 
+    /// Pause or Resume didn't get to the watch: the activity says to do it
+    /// there, until something changes.
+    func couldNotReachWatch(_ id: String) async {
+        outOfReach = id
+        await Self.push(id, state(for: id))
+        Task {
+            try? await Task.sleep(for: .seconds(10))
+            guard outOfReach == id else { return }
+            outOfReach = nil
+            update(id)
+        }
+    }
+    private var outOfReach: String?
+
+    /// The state as it is, pushed before returning: an intent's time is up
+    /// when it returns.
+    func updateNow(_ id: String) async { await Self.push(id, state(for: id)) }
+
     func end(_ id: String) {
         Task { await Self.end { $0 == id } }
     }
@@ -116,7 +134,11 @@ final class LiveActivities {
             sections: r.sections?.count ?? 0,
             sectionOpen: Pipeline.shared.openSections[id] != nil,
             lastLine: last.map { String(($0.clean ?? $0.text).suffix(60)) },
-            audioOnly: r.isRecordOnly
+            audioOnly: r.isRecordOnly,
+            paused: r.isPaused,
+            countsFrom: r.startedAt.addingTimeInterval(r.time.pausedTotal),
+            length: r.isPaused ? r.elapsed() : nil,
+            watchAway: outOfReach == id ? true : nil
         )
     }
 }

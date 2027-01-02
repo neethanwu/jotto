@@ -42,6 +42,12 @@ struct FaceView: View {
     let entry: FaceEntry
 
     private var since: Date? { entry.state.recordingSince }
+    private var paused: Bool { entry.state.pausedLength != nil }
+    /// Orange means recording, so a paused one is grey.
+    private var dot: Color { paused ? .gray : orange }
+    private func timer(_ since: Date) -> Text {
+        entry.state.pausedLength.map { Text(WatchFace.clock($0)) } ?? Text(since, style: .timer)
+    }
 
     var body: some View {
         switch family {
@@ -55,19 +61,19 @@ struct FaceView: View {
     private var circular: some View {
         ZStack {
             AccessoryWidgetBackground()
-            Circle().fill(orange).padding(since == nil ? 13 : 16).widgetAccentable()
+            Circle().fill(dot).padding(since == nil ? 13 : 16).widgetAccentable()
             if since != nil {
-                Circle().stroke(orange, lineWidth: 2).padding(9).widgetAccentable()
+                Circle().stroke(dot, lineWidth: 2).padding(9).widgetAccentable()
             }
         }
-        .accessibilityLabel(since == nil ? String(localized: "Record with jotto") : String(localized: "jotto is recording"))
+        .accessibilityLabel(since == nil ? String(localized: "Record with jotto") : paused ? String(localized: "Paused") : String(localized: "jotto is recording"))
     }
 
     private var corner: some View {
-        Circle().fill(orange).padding(6).widgetAccentable()
+        Circle().fill(dot).padding(6).widgetAccentable()
             .widgetLabel {
                 if let since {
-                    Text(since, style: .timer).monospacedDigit()
+                    timer(since).monospacedDigit()
                 } else {
                     Text("jotto")
                 }
@@ -78,13 +84,13 @@ struct FaceView: View {
         VStack(alignment: .leading, spacing: 4) {
             if let since {
                 HStack(spacing: 5) {
-                    Circle().fill(orange).frame(width: 7, height: 7).widgetAccentable()
-                    Text(String(localized: "recording.inProgress", defaultValue: "Recording")).font(.system(size: 15, weight: .semibold)).foregroundStyle(orange).widgetAccentable()
+                    Circle().fill(dot).frame(width: 7, height: 7).widgetAccentable()
+                    Text(paused ? String(localized: "Paused") : String(localized: "recording.inProgress", defaultValue: "Recording")).font(.system(size: 15, weight: .semibold)).foregroundStyle(dot).widgetAccentable()
                     Spacer(minLength: 4)
-                    Text(since, style: .timer).font(.system(size: 15, weight: .medium).monospacedDigit())
+                    timer(since).font(.system(size: 15, weight: .medium).monospacedDigit())
                         .multilineTextAlignment(.trailing)
                 }
-                LevelLine().frame(height: 14)
+                LevelLine(still: paused).frame(height: 14)
             } else {
                 HStack(spacing: 6) {
                     Circle().fill(orange).frame(width: 12, height: 12).widgetAccentable()
@@ -99,7 +105,9 @@ struct FaceView: View {
     }
 
     private var inline: some View {
-        if let since {
+        if let length = entry.state.pausedLength {
+            Text("Paused · \(WatchFace.clock(length))")
+        } else if let since {
             Text("● Recording \(Text(since, style: .timer))")
         } else {
             Text("jotto · \(WatchFace.todayLine(entry.state))")
@@ -109,6 +117,7 @@ struct FaceView: View {
 
 /// The recording's level bars, drawn still: a face can't move them.
 private struct LevelLine: View {
+    var still = false
     private static let heights: [CGFloat] = [0.3, 0.5, 0.35, 0.7, 0.45, 0.9, 0.4, 0.6, 0.3, 0.8, 0.5, 0.65, 0.35,
                                              0.55, 0.9, 0.4, 0.7, 0.3, 0.6, 0.45, 0.8, 0.5, 0.35, 1]
     var body: some View {
@@ -116,7 +125,7 @@ private struct LevelLine: View {
             HStack(alignment: .center, spacing: 0) {
                 ForEach(Array(Self.heights.enumerated()), id: \.offset) { i, h in
                     Capsule()
-                        .fill(i == Self.heights.count - 1 ? orange : Color.white.opacity(0.3 + 0.6 * Double(i) / 24))
+                        .fill(i == Self.heights.count - 1 && !still ? orange : Color.white.opacity(0.3 + 0.6 * Double(i) / 24))
                         .frame(width: 2, height: max(2, h * geo.size.height))
                         .frame(maxWidth: .infinity)
                 }

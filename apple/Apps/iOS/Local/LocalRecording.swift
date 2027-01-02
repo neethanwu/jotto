@@ -79,6 +79,14 @@ struct LocalRecording: Codable, Identifiable, Hashable {
     /// Was audio only, and is being transcribed on its own (⋯ →
     /// Transcribe): its audio is kept until that has given it text.
     var keepsAudio: Bool?
+    /// Its pauses, and when the one going on began (on the watch or here).
+    /// Every offset here leaves them out (`RecordedTime`), and so does
+    /// `endedAt`: the start plus what was recorded. Optional so recordings
+    /// saved earlier still load.
+    var pauses: [RecordedTime.Pause]?
+    var pausedAt: Date?
+    /// When it was stopped, by the clock, if it was ever paused.
+    var stoppedAt: Date?
 
     struct MarkedSection: Codable, Hashable {
         let start: Double
@@ -87,6 +95,43 @@ struct LocalRecording: Codable, Identifiable, Hashable {
 
     var isEnded: Bool { endedAt != nil }
     var isRecordOnly: Bool { recordOnly == true }
+    var isPaused: Bool { pausedAt != nil && !isEnded }
+    var time: RecordedTime { RecordedTime(startedAt: startedAt, pauses: pauses ?? [], pausedAt: pausedAt) }
+    /// When it ended by the clock.
+    var endedByClock: Date? { stoppedAt ?? endedAt }
+
+    /// Seconds recorded so far, or in all; pauses left out.
+    func elapsed(at now: Date = .now) -> TimeInterval {
+        endedAt.map { $0.timeIntervalSince(startedAt) } ?? time.offset(of: now)
+    }
+
+    /// Later than what is known of it, and it hasn't been stopped.
+    func isNews(_ new: RecordedTime) -> Bool {
+        new.step > time.step && (!isEnded || presumedEnded == true)
+    }
+
+    /// Paused or resumed, as the recorder tells it. Word of it can come
+    /// twice and out of order: only what's newer counts. Returns whether a
+    /// recording taken for over turns out to be going on.
+    mutating func take(_ new: RecordedTime, at now: Date = .now) -> Bool {
+        guard isNews(new) else { return false }
+        pauses = new.pauses
+        pausedAt = new.pausedAt
+        heardAt = now
+        guard isEnded, now.timeIntervalSince(new.changedAt) < (new.isPaused ? Pipeline.pausedFor : Pipeline.abandonedAfter) else { return false }
+        goOn()
+        return true
+    }
+
+    /// Only closed for being quiet, and still going on.
+    private mutating func goOn() {
+        endedAt = nil
+        segmentCount = nil
+        presumedEnded = nil
+        polishedAt = nil
+        tidiedAt = nil
+        startOver()
+    }
 
     /// Ended as far as this iPhone can tell, with some of it probably
     /// still on the watch: not to be called finished yet.
@@ -108,7 +153,8 @@ struct LocalRecording: Codable, Identifiable, Hashable {
     /// A part has come from the watch (or this iPhone's microphone).
     /// Returns whether it is news to a recording already written out
     /// without it, which then has to be handed on again.
-    mutating func partArrived(_ segment: LocalSegment, at now: Date = .now) -> Bool {
+    /// `until` is when it was recorded to, by the clock.
+    mutating func partArrived(_ segment: LocalSegment, until: Date? = nil, at now: Date = .now) -> Bool {
         guard takes(segment.index) else { return false }
         // More than it was thought to have: closed for being quiet by
         // 1.4.0 or before, which didn't say so.
@@ -118,11 +164,9 @@ struct LocalRecording: Codable, Identifiable, Hashable {
         if let count = segmentCount, missing > 0 { missing = max(0, count - segments.count) }
         if presumedEnded == true, let ended = endedAt {
             let partEnd = startedAt.addingTimeInterval(segment.offset + segment.duration)
-            if now.timeIntervalSince(partEnd) < Pipeline.abandonedAfter {
+            if now.timeIntervalSince(until ?? time.date(at: segment.offset + segment.duration)) < Pipeline.abandonedAfter {
                 // Only just recorded: it was going on all along.
-                endedAt = nil
-                segmentCount = nil
-                presumedEnded = nil
+                goOn()
             } else {
                 endedAt = max(ended, partEnd)
                 segmentCount = segments.count
@@ -140,7 +184,11 @@ struct LocalRecording: Codable, Identifiable, Hashable {
 
     /// The watch has said it stopped. Returns whether that is news to a
     /// recording already written out as ended.
-    mutating func watchStopped(at ended: Date, segmentCount count: Int) -> Bool {
+    /// `ended` leaves the pauses out; `stopped` is by the clock.
+    mutating func watchStopped(at ended: Date, segmentCount count: Int, pauses made: [RecordedTime.Pause]? = nil, stopped: Date? = nil) -> Bool {
+        if let made { pauses = made.isEmpty ? nil : made }
+        pausedAt = nil
+        stoppedAt = pauses == nil ? nil : stopped
         let wasPresumed = presumedEnded == true
         presumedEnded = nil
         endedAt = ended

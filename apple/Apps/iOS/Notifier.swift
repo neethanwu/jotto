@@ -43,7 +43,7 @@ final class Notifier: NSObject {
     func ready(_ id: String) {
         let store = LocalStore.shared
         guard AppConfig.shared.notifiesWhenReady, let r = store.recordings[id],
-              r.notifiedAt == nil, r.imported == nil, let ended = r.endedAt,
+              r.notifiedAt == nil, r.imported == nil, let ended = r.endedByClock,
               // A last part can land while the title is being written.
               r.status == "ready" else { return }
         guard r.isWhole() else { return askForRest(r, ended: ended) }
@@ -56,7 +56,7 @@ final class Notifier: NSObject {
 
         let content = UNMutableNotificationContent()
         content.title = r.title ?? String(localized: "Recording ready")
-        content.subtitle = "\(Format.time(r.startedAt)) · \(Format.length(ended.timeIntervalSince(r.startedAt)))"
+        content.subtitle = "\(Format.time(r.startedAt)) · \(Format.length(r.elapsed()))"
         content.body = Self.overview(r)
         content.sound = .default
         post(content, id: id)
@@ -69,13 +69,13 @@ final class Notifier: NSObject {
     func askToOpen(_ id: String) {
         let store = LocalStore.shared
         guard AppConfig.shared.notifiesWhenReady, let r = store.recordings[id], r.notifiedAt == nil,
-              r.askedToOpenAt == nil, r.imported == nil, let ended = r.endedAt,
+              r.askedToOpenAt == nil, r.imported == nil, let ended = r.endedByClock,
               Date.now.timeIntervalSince(ended) < Self.freshFor else { return }
         store.update(id, startedAt: r.startedAt) { $0.askedToOpenAt = .now }
 
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Recording saved")
-        content.subtitle = "\(Format.time(r.startedAt)) · \(Format.length(ended.timeIntervalSince(r.startedAt)))"
+        content.subtitle = "\(Format.time(r.startedAt)) · \(Format.length(r.elapsed()))"
         content.body = String(localized: "Open jotto to transcribe it. It keeps going if you lock your iPhone.")
         content.sound = .default
         post(content, id: id)
@@ -91,7 +91,7 @@ final class Notifier: NSObject {
         LocalStore.shared.update(r.id, startedAt: r.startedAt) { $0.askedForRestAt = .now }
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Waiting for your watch")
-        content.subtitle = "\(Format.time(r.startedAt)) · \(Format.length(ended.timeIntervalSince(r.startedAt)))"
+        content.subtitle = "\(Format.time(r.startedAt)) · \(Format.length(r.elapsed()))"
         content.body = String(localized: "Some of this recording may still be on your watch. Open jotto there to send it.")
         content.sound = .default
         post(content, id: r.id)

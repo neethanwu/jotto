@@ -921,9 +921,11 @@ struct TimelineRow: View {
         .accessibilityAddTraits(.isButton)
     }
 
+    private var paused: Bool { entry.state == .live && LocalStore.shared.recordings[entry.id]?.isPaused == true }
+
     private var spine: some View {
         VStack(spacing: 0) {
-            StateDot(state: entry.state)
+            StateDot(state: entry.state, paused: paused)
                 .padding(.top, 4)
                 .animation(.easeInOut(duration: 0.25), value: entry.state)
             if !isLast {
@@ -950,9 +952,10 @@ struct TimelineRow: View {
             Spacer(minLength: 8)
             if entry.state == .live {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
-                    Text(Format.clock(context.date.timeIntervalSince(entry.startedAt)))
+                    Text(Format.clock(LocalStore.shared.recordings[entry.id]?.elapsed(at: context.date)
+                        ?? context.date.timeIntervalSince(entry.startedAt)))
                         .font(.metaSmall)
-                        .foregroundStyle(Color.jText)
+                        .foregroundStyle(paused ? Color.jText3 : Color.jText)
                 }
                 Image(systemName: "chevron.right")
                     .font(.system(size: 12, weight: .semibold))
@@ -1071,8 +1074,8 @@ struct TimelineRow: View {
     private var liveCard: some View {
         TimelineView(.periodic(from: .now, by: 0.5)) { context in
             let blink = Int(context.date.timeIntervalSinceReferenceDate * 2) % 2 == 0
-            (Text(entry.lastLine ?? String(localized: "Listening")) .foregroundStyle(entry.lastLine == nil ? Color.jText3 : Color.jText)
-                + Text(" ▍").foregroundStyle(Color.jLive.opacity(blink ? 1 : 0)))
+            (Text(entry.lastLine ?? (paused ? String(localized: "Paused") : String(localized: "Listening"))) .foregroundStyle(entry.lastLine == nil ? Color.jText3 : Color.jText)
+                + Text(" ▍").foregroundStyle(Color.jLive.opacity(blink && !paused ? 1 : 0)))
                 .font(.summary)
                 .lineSpacing(3)
                 .lineLimit(3)
@@ -1096,7 +1099,7 @@ struct TimelineRow: View {
         if let from = entry.trimmedFrom { parts.append(String(localized: "Trimmed from the \(Format.time(from)) recording")) }
         if entry.recordOnly { parts.append(String(localized: "No transcript")) }
         switch entry.state {
-        case .live: parts.append(String(localized: "recording.inProgress", defaultValue: "Recording"))
+        case .live: parts.append(paused ? String(localized: "Paused") : String(localized: "recording.inProgress", defaultValue: "Recording"))
         case .processing: parts.append(String(localized: "state.processing", defaultValue: "Processing"))
         case .formatting: parts.append(String(localized: "Formatting"))
         case .naming: parts.append(String(localized: "Writing a title"))
@@ -1164,10 +1167,13 @@ struct ProcessingRing: View {
 /// The same marks appear on the watch.
 struct StateDot: View {
     let state: TimelineEntry.State
+    var paused = false
 
     var body: some View {
         ZStack {
             switch state {
+            case .live where paused:
+                Circle().fill(Color.jText3).frame(width: 12, height: 12)
             case .live:
                 Circle().fill(Color.jLiveHalo).frame(width: 20, height: 20)
                 BreathingDot(size: 12)
