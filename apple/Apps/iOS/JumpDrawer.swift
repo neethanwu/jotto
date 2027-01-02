@@ -10,9 +10,13 @@ struct JumpDrawer: View {
     @Environment(\.closeDrawer) private var closeDrawer
     @State private var time: Double = 0
     @State private var levels: [Float] = []
-    @State private var said: [Paragraphs.Utterance] = []
+    @State private var said: [(start: Double, text: String)] = []
     /// The digits typed so far; none until a key is pressed.
     @State private var digits = ""
+    /// Where it was when typing began: back to it if the digits go again.
+    @State private var before: Double = 0
+    @State private var audioOnly = false
+    @State private var height: CGFloat?
     @FocusState private var typing: Bool
 
     /// Shorter ones are quick to get around in the player itself.
@@ -20,7 +24,19 @@ struct JumpDrawer: View {
 
     private var total: Double { player.duration }
 
+    /// As tall as what's in it; with large text over the number pad there
+    /// isn't room for that, and it scrolls.
     var body: some View {
+        ScrollView {
+            content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollIndicators(.hidden)
+        .scrollDismissesKeyboard(.never)
+        .frame(maxHeight: height)
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 8) {
@@ -35,9 +51,13 @@ struct JumpDrawer: View {
             }
 
             JumpBar(levels: levels, total: total, highlights: detail.highlights ?? [], time: time) {
-                typing = false
+                before = $0
                 digits = ""
                 time = $0
+            } done: {
+                // Not before the finger lifts: the drawer drops with the
+                // number pad, and would take the drag for a pull on it.
+                typing = false
             }
             .padding(.top, 18)
             HStack {
@@ -51,8 +71,11 @@ struct JumpDrawer: View {
             .padding(.top, 8)
             .accessibilityHidden(true)
 
-            line
-                .padding(.top, 20)
+            // Kept as audio only: there are no words to wait for.
+            if !audioOnly || !said.isEmpty {
+                line
+                    .padding(.top, 20)
+            }
 
             Button {
                 player.seek(to: time, play: player.isPlaying)
@@ -72,15 +95,29 @@ struct JumpDrawer: View {
             levels = JumpTime.overview(player.levels, bars: JumpBar.bars)
             if let r = LocalStore.shared.recordings[detail.id] {
                 said = Paragraphs.stitch(r.transcribed).filter { !Paragraphs.isBackchannel($0.text) }
+                    .map { (start: $0.start, text: $0.text) }
+                audioOnly = r.isRecordOnly
+            }
+            // From the old server: paragraphs, without the phrases.
+            if said.isEmpty {
+                said = detail.blocks.filter { $0.backchannel != true }.map { (start: $0.start, text: $0.clean ?? $0.text) }
             }
         }
         // Opened before the waveform was worked out.
         .onChange(of: player.levels) { _, now in levels = JumpTime.overview(now, bars: JumpBar.bars) }
-        .onChange(of: typing) { _, now in if now { digits = "" } }
+        .onChange(of: typing) { _, now in 
+            guard now else { return }
+            digits = ""
+            before = time
+        }
         .onChange(of: digits) { _, now in
             let clean = JumpTime.digits(now)
             if clean != now { digits = clean }
-            if let typed = JumpTime.seconds(clean) { time = min(typed, total) }
+            if let typed = JumpTime.seconds(clean) {
+                time = min(typed, total)
+            } else if typing {
+                time = before
+            }
         }
     }
 
@@ -93,6 +130,7 @@ struct JumpDrawer: View {
             .foregroundStyle(typing && digits.isEmpty ? Color.jText3 : Color.jText)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
+            .accessibilityHidden(true)
             .padding(.bottom, 4)
             .overlay(alignment: .bottom) {
                 Line().stroke(typing ? Color.jText : Color.jText4,
@@ -106,9 +144,11 @@ struct JumpDrawer: View {
                     .foregroundStyle(.clear)
                     .tint(.clear)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .contentShape(Rectangle())
+                    // A tap on it could put its unseen cursor among the digits.
+                    .allowsHitTesting(false)
                     .accessibilityLabel("Time to go to")
                     .accessibilityValue(Format.clock(time))
+                    .accessibilityAction { typing = true }
             }
             .contentShape(Rectangle())
             .onTapGesture { typing = true }
@@ -138,7 +178,9 @@ struct JumpDrawer: View {
                     .font(.meta)
                     .monospacedDigit()
                     .foregroundStyle(Color.jText2)
-                    .frame(width: 56, alignment: .leading)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .frame(minWidth: 56, alignment: .leading)
             }
             Text(u?.text ?? String(localized: "No words here yet"))
                 .font(.reading)
@@ -153,11 +195,12 @@ struct JumpDrawer: View {
 
 /// What's typed, and the waveform made small enough to fit.
 enum JumpTime {
-    /// Only digits, no leading zeros, and no more than 99:59:59 needs. One
-    /// too many pushes the first one out.
+    /// Only digits, no leading zeros (a zero alone is the start), and no
+    /// more than 99:59:59 needs. One too many pushes the first one out.
     static func digits(_ text: String) -> String {
         let numbers = text.compactMap(\.wholeNumberValue).map(String.init).joined()
-        return String(numbers.drop { $0 == "0" }.suffix(6))
+        let kept = String(numbers.drop { $0 == "0" }.suffix(6))
+        return kept.isEmpty && !numbers.isEmpty ? "0" : kept
     }
 
     private static func parts(_ digits: String) -> (h: Int, m: Int, s: Int)? {
@@ -197,11 +240,12 @@ struct JumpBar: View {
     let highlights: [Highlight]
     let time: Double
     let move: (Double) -> Void
+    let done: () -> Void
 
     static let bars = 64
     private static let marksHeight: CGFloat = 22
     private static let waveHeight: CGFloat = 76
-    @State private var dragging = false
+    @GestureState private var dragging = false
 
     var body: some View {
         GeometryReader { geo in
@@ -219,11 +263,11 @@ struct JumpBar: View {
             }
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0)
+                .updating($dragging) { _, state, _ in state = true }
                 .onChanged { value in
-                    dragging = true
                     move(min(max(0, Double(value.location.x / width)), 1) * total)
                 }
-                .onEnded { _ in dragging = false })
+                .onEnded { _ in done() })
         }
         .frame(height: Self.marksHeight + Self.waveHeight)
         .sensoryFeedback(.selection, trigger: dragging) { _, now in now }
@@ -233,6 +277,7 @@ struct JumpBar: View {
         .accessibilityAdjustableAction { direction in
             let step = max(15, total / 50)
             move(min(max(0, time + (direction == .increment ? step : -step)), total))
+            done()
         }
     }
 

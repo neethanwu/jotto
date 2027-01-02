@@ -26,6 +26,14 @@ import Testing
         #expect(JumpTime.digits("abc") == "")
     }
 
+    @Test func zeroIsTheStart() {
+        #expect(JumpTime.digits("0") == "0")
+        #expect(JumpTime.digits("000") == "0")
+        #expect(JumpTime.digits("05") == "5")
+        #expect(JumpTime.seconds("0") == 0)
+        #expect(JumpTime.shown("0") == "0:00")
+    }
+
     @Test func overviewTellsBusyFromQuiet() {
         // Quiet but for one loud knock, then talk, then silence.
         var levels = [Float](repeating: 0.1, count: 3_000)
