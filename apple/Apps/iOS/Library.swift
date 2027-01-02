@@ -59,7 +59,7 @@ final class Library {
     private(set) var loadError: String?
     private(set) var loadedOnce = false
 
-    /// A recording with no word from the watch for this long is no longer
+    /// A recording only the watch has spoken of, for this long, is no longer
     /// shown as live (the watch app was killed, or ran out of battery).
     private static let liveTimeout: TimeInterval = 12 * 3600
     private static let localFile = URL.documentsDirectory.appending(path: "local-sessions.json")
@@ -195,8 +195,9 @@ final class Library {
             state = .formatting(done: f.done, total: f.total)
         } else if s.status == "ready" {
             state = .done
-        } else if s.status == "recording",
-                  l.map(isLive) ?? (Date.now.timeIntervalSince(s.startedAt) < Self.liveTimeout) {
+        } else if s.status == "recording" {
+            // However long ago it began: it may have been paused overnight.
+            // One gone quiet is ended by `Pipeline.closeAbandoned`.
             state = .live
         } else if let l, let count = l.segmentCount, l.received.count < count,
                   (s.segmentsReceived ?? 0) < count {

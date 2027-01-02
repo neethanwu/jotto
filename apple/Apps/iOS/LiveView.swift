@@ -64,7 +64,7 @@ struct LiveView: View {
             LevelStrip(still: isPaused)
                 .padding(.top, 16)
 
-            HoldToStopDot(holding: $holding, paused: isPaused) { togglePause() } onStop: { stop() }
+            HoldToStopDot(holding: $holding, paused: isPaused, pulling: pull > 0) { togglePause() } onStop: { stop() }
                 // Dimmed until the watch has answered.
                 .opacity(asking == nil ? 1 : 0.5)
                 .animation(.easeOut(duration: 0.2), value: asking)
@@ -453,11 +453,14 @@ private struct LivePill: View {
 private struct HoldToStopDot: View {
     @Binding var holding: Bool
     let paused: Bool
+    /// The screen is being pulled down by the same finger.
+    let pulling: Bool
     let onTap: () -> Void
     let onStop: () -> Void
     @State private var progress: CGFloat = 0
     @State private var stops = 0
     @State private var press: Task<Void, Never>?
+    @State private var ringShown = false
 
     private static let holdTime = 1.0
     /// The ring waits this long, so a tap doesn't flash it.
@@ -490,16 +493,20 @@ private struct HoldToStopDot: View {
             .allowsHitTesting(false)
         }
         .contentShape(Circle())
-        .onTapGesture { onTap() }
+        // Let go once the ring had appeared: that was a hold, called off.
+        .onTapGesture { if !ringShown { onTap() } }
+        .onChange(of: pulling) { _, now in if now { press?.cancel() } }
         .onLongPressGesture(minimumDuration: Self.holdTime, maximumDistance: 40) {
             stops += 1
             onStop()
         } onPressingChanged: { pressing in
             press?.cancel()
             if pressing {
+                ringShown = false
                 press = Task {
                     try? await Task.sleep(for: .seconds(Self.tapTime))
                     guard !Task.isCancelled else { return }
+                    ringShown = true
                     holding = true
                     withAnimation(.linear(duration: Self.holdTime - Self.tapTime)) { progress = 1 }
                 }

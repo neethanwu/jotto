@@ -112,6 +112,7 @@ private struct RecordingScreen: View {
     @State private var holding = false
     @State private var ring: CGFloat = 0
     @State private var pressTask: Task<Void, Never>?
+    @State private var ringShown = false
     @State private var justMarked = false
 
     private static let holdDuration: TimeInterval = 1
@@ -244,11 +245,19 @@ private struct RecordingScreen: View {
     private func dot(size: CGFloat) -> some View {
         let paused = recorder.state == .paused || recorder.state == .interrupted
         return ZStack {
-            Circle()
-                .fill(paused ? Color.ink800 : Color.live)
-                .frame(width: holding ? size * 0.95 : size, height: holding ? size * 0.95 : size)
-                .opacity(holding ? 1 : (dim && !paused) ? 0.7 : 1)
-                .animation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true), value: dim)
+            // Two circles: the breathing never ends, and carried over to the
+            // grey one it left it invisible.
+            if paused {
+                Circle().fill(Color.ink800)
+                    .frame(width: holding ? size * 0.95 : size, height: holding ? size * 0.95 : size)
+                    .transition(.identity)
+            } else {
+                Circle().fill(Color.live)
+                    .frame(width: holding ? size * 0.95 : size, height: holding ? size * 0.95 : size)
+                    .opacity(holding ? 1 : dim ? 0.7 : 1)
+                    .animation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true), value: dim)
+                    .transition(.identity)
+            }
             RoundedRectangle(cornerRadius: size * 0.0625)
                 .fill(Color.ink50)
                 .frame(width: size * 0.275, height: size * 0.275)
@@ -271,7 +280,8 @@ private struct RecordingScreen: View {
         }
         .frame(width: size, height: size)
         .contentShape(Circle())
-        .onTapGesture { recorder.togglePause() }
+        // Let go once the ring had appeared: that was a hold, called off.
+        .onTapGesture { if !ringShown { recorder.togglePause() } }
         .onLongPressGesture(minimumDuration: Self.holdDuration, maximumDistance: 40) {
             recorder.stop()
         } onPressingChanged: { pressing in
@@ -289,9 +299,11 @@ private struct RecordingScreen: View {
     private func pressed(_ pressing: Bool) {
         pressTask?.cancel()
         if pressing {
+            ringShown = false
             pressTask = Task {
                 try? await Task.sleep(for: .seconds(Self.tapTime))
                 guard !Task.isCancelled else { return }
+                ringShown = true
                 WKInterfaceDevice.current().play(.click)
                 withAnimation(.easeOut(duration: 0.12)) { holding = true }
                 withAnimation(.linear(duration: Self.holdDuration - Self.tapTime)) { ring = 1 }

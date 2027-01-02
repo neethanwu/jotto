@@ -271,6 +271,12 @@ final class Recorder {
         note("resume")
     }
 
+    /// How the recording going on stands, again; the phone skips it if it knows.
+    func tellPauses() {
+        guard let sessionID, let time, time.step > 0 else { return }
+        WatchTransfer.shared.sendPause(session: sessionID, time: time)
+    }
+
     /// The system closed jotto while a recording was paused: it is paused
     /// still, and carries on from where it was.
     private func restorePaused() {

@@ -105,15 +105,20 @@ struct LocalRecording: Codable, Identifiable, Hashable {
         endedAt.map { $0.timeIntervalSince(startedAt) } ?? time.offset(of: now)
     }
 
+    /// Later than what is known of it, and it hasn't been stopped.
+    func isNews(_ new: RecordedTime) -> Bool {
+        new.step > time.step && (!isEnded || presumedEnded == true)
+    }
+
     /// Paused or resumed, as the recorder tells it. Word of it can come
     /// twice and out of order: only what's newer counts. Returns whether a
     /// recording taken for over turns out to be going on.
     mutating func take(_ new: RecordedTime, at now: Date = .now) -> Bool {
-        guard new.step > time.step, !isEnded || presumedEnded == true else { return false }
+        guard isNews(new) else { return false }
         pauses = new.pauses
         pausedAt = new.pausedAt
         heardAt = now
-        guard isEnded, now.timeIntervalSince(new.changedAt) < Pipeline.abandonedAfter else { return false }
+        guard isEnded, now.timeIntervalSince(new.changedAt) < (new.isPaused ? Pipeline.pausedFor : Pipeline.abandonedAfter) else { return false }
         goOn()
         return true
     }

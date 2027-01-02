@@ -91,6 +91,40 @@ struct PauseTests {
         #expect(r.elapsed(at: at(60_010)) == 40)
     }
 
+    /// The phone was away when it was paused, and had closed it by then.
+    @Test func wordOfAPauseHoursLateOpensItAgain() {
+        var t = RecordedTime(startedAt: start)
+        t.pause(at: at(30))
+        var r = LocalRecording(id: "a", startedAt: start)
+        r.endedAt = at(30); r.segmentCount = 1; r.presumedEnded = true
+        let news = r.take(t, at: at(7_200))
+        #expect(news && r.isPaused && r.elapsed(at: at(7_300)) == 30)
+    }
+
+    @Test func aPauseToldTwiceLeavesALaterSectionOpen() {
+        let id = UUID().uuidString.lowercased()
+        let began = Date.now.addingTimeInterval(-200)
+        defer {
+            LocalStore.shared.delete(id)
+            Library.shared.remove(id)
+        }
+        var t = RecordedTime(startedAt: began)
+        t.pause(at: began.addingTimeInterval(100))
+        let paused = t
+        t.resume(at: began.addingTimeInterval(110))
+        Pipeline.shared.pauseChanged(id, to: paused)
+        Pipeline.shared.pauseChanged(id, to: t)
+        Pipeline.shared.toggleSection(id, startedAt: began)
+        #expect(abs((Pipeline.shared.openSections[id] ?? 0) - 190) < 2)
+        Pipeline.shared.pauseChanged(id, to: paused)
+        #expect(Pipeline.shared.openSections[id] != nil)
+        // A real one ends it where it stood.
+        t.pause()
+        Pipeline.shared.pauseChanged(id, to: t)
+        #expect(Pipeline.shared.openSections[id] == nil)
+        #expect(LocalStore.shared.recordings[id]?.sections?.count == 1)
+    }
+
     /// A part's place leaves pauses out, so how recent it is goes by the clock.
     @Test func aPartAfterALongPauseIsRecent() {
         var r = LocalRecording(id: "a", startedAt: start)

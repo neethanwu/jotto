@@ -288,7 +288,11 @@ extension WatchTransfer: WCSessionDelegate {
         Task { @MainActor in
             self.refreshPending()
             History.shared.phoneSent(sent)
-            if activationState == .activated { self.settle() }
+            if activationState == .activated {
+                self.settle()
+                // Resumed as jotto was opened, before this link was up.
+                Recorder.shared.tellPauses()
+            }
         }
     }
 
@@ -302,7 +306,8 @@ extension WatchTransfer: WCSessionDelegate {
             Task { @MainActor in
                 // One paused here carries on, as the Action Button does.
                 if Recorder.shared.state == .paused { Recorder.shared.resume() } else { Recorder.shared.start() }
-                reply.send(Recorder.shared.sessionInfo)
+                // The microphone wouldn't start: the phone records instead.
+                reply.send(Recorder.shared.state == .paused ? ["ok": false] : Recorder.shared.sessionInfo)
             }
             return
         }

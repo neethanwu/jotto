@@ -143,7 +143,9 @@ final class Pipeline {
     /// Paused or resumed, on the watch or here. A section left open on the
     /// phone ends with the pause, as one on the watch does.
     func pauseChanged(_ id: String, to time: RecordedTime) {
-        guard !store.isDeleted(id) else { return }
+        // Word of it comes twice, at once and queued: the second is old
+        // news, and mustn't end a section begun since.
+        guard !store.isDeleted(id), store.recordings[id]?.isNews(time) ?? true else { return }
         if time.isPaused, let start = openSections.removeValue(forKey: id) {
             markedSection(id, startedAt: time.startedAt, start: start, end: min(time.offset(), start + Self.sectionLimit))
             if PhoneRecorder.shared.sessionID != id { Inbox.shared.tellWatchMarked(id, section: true) }
