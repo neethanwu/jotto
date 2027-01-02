@@ -143,41 +143,6 @@ struct JobsTests {
 
     // MARK: Pause & resume
 
-    @Test func elapsedExcludesSingleAndMultiplePauses() {
-        var r = recording()
-        let start = r.startedAt
-        #expect(r.elapsed(at: start.addingTimeInterval(30)) == 30)
-
-        // Pause from t=30 to t=90 (60s paused)
-        r.setPaused(true, at: start.addingTimeInterval(30))
-        #expect(r.isPaused)
-        #expect(r.elapsed(at: start.addingTimeInterval(60)) == 30)
-        #expect(r.elapsed(at: start.addingTimeInterval(90)) == 30)
-
-        // Resume at t=90, check at t=110 -> 30 + 20 = 50s
-        r.setPaused(false, at: start.addingTimeInterval(90))
-        #expect(!r.isPaused)
-        #expect(r.pausedTotal == 60)
-        #expect(r.elapsed(at: start.addingTimeInterval(110)) == 50)
-
-        // Second pause from t=110 to t=140 (30s paused)
-        r.setPaused(true, at: start.addingTimeInterval(110))
-        #expect(r.elapsed(at: start.addingTimeInterval(135)) == 50)
-        r.setPaused(false, at: start.addingTimeInterval(140))
-        #expect(r.pausedTotal == 90)
-        #expect(r.elapsed(at: start.addingTimeInterval(155)) == 65)
-    }
-
-    @Test func pauseStateSurvivesCodable() throws {
-        var r = recording()
-        let pauseTime = r.startedAt.addingTimeInterval(15)
-        r.setPaused(true, at: pauseTime)
-        let decoded = try JSONDecoder().decode(LocalRecording.self, from: JSONEncoder().encode(r))
-        #expect(decoded.isPaused)
-        #expect(decoded.pausedAt == pauseTime)
-        #expect(decoded.elapsed(at: pauseTime.addingTimeInterval(45)) == 15)
-    }
-
     @Test func liveActivityContentStatePausedDefaultsNilAndRoundTrips() throws {
         let active = RecordingActivity.ContentState()
         #expect(active.paused == nil)

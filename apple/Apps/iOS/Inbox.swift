@@ -83,10 +83,17 @@ final class Inbox: NSObject {
         tellWatch(["kind": "stop", "session": session])
     }
 
-    /// Asks the watch to pause or resume this recording.
-    @discardableResult
-    func askWatchToPause(_ session: String, paused: Bool) -> Bool {
-        tellWatch(["kind": paused ? "pause" : "resume", "session": session])
+    /// Asks the watch to pause or resume this recording, and waits for it
+    /// to say it has: until then the phone goes on showing what the watch
+    /// is doing. Live only, never queued: it mustn't happen later by itself.
+    func askWatchToPause(_ id: String, paused: Bool) async -> Bool {
+        guard WCSession.isSupported(), WCSession.default.activationState == .activated,
+              WCSession.default.isReachable, let r = LocalStore.shared.recordings[id] else { return false }
+        let reply = await Self.request(["kind": paused ? "pause" : "resume", "session": id], timeout: 6)
+        if let reply, let time = RecordedTime(reply, startedAt: r.startedAt) { Pipeline.shared.pauseChanged(id, to: time) }
+        let done = reply?["ok"] as? Bool == true && RecordedTime(reply ?? [:], startedAt: r.startedAt) != nil
+        PhoneLog.shared.note("ask_watch_pause", "\(paused ? "pause" : "resume") \(done ? "ok" : "failed")")
+        return done
     }
 
     /// Asks the watch to start recording, if its app is open and in reach
@@ -262,7 +269,7 @@ extension Inbox: WCSessionDelegate {
                 Library.shared.watchSent(segment.session, startedAt: segment.sessionStartedAt, index: segment.index)
                 Pipeline.shared.segmentArrived(
                     segment.session, startedAt: segment.sessionStartedAt,
-                    index: segment.index, offset: segment.offset, duration: segment.duration
+                    index: segment.index, offset: segment.offset, duration: segment.duration, until: segment.until
                 )
             }
             return
@@ -310,15 +317,8 @@ extension Inbox: WCSessionDelegate {
                 Pipeline.shared.started(id, at: started)
             }
         case "pause":
-            let at = (userInfo["at"] as? Double).map(Date.init(timeIntervalSince1970:)) ?? .now
-            Task { @MainActor in
-                Pipeline.shared.setPaused(id, startedAt: started, paused: true, at: at)
-            }
-        case "resume":
-            let at = (userInfo["at"] as? Double).map(Date.init(timeIntervalSince1970:)) ?? .now
-            Task { @MainActor in
-                Pipeline.shared.setPaused(id, startedAt: started, paused: false, at: at)
-            }
+            guard let time = RecordedTime(userInfo, startedAt: started) else { return }
+            Task { @MainActor in Pipeline.shared.pauseChanged(id, to: time) }
         case "mark":
             guard let offset = userInfo["offset"] as? Double else { return }
             Task { @MainActor in
@@ -332,10 +332,13 @@ extension Inbox: WCSessionDelegate {
         case "finish":
             guard let ended = userInfo["endedAt"] as? Double,
                   let count = userInfo["segmentCount"] as? Int else { return }
-            let endedAt = Date(timeIntervalSince1970: ended)
+            let stoppedAt = Date(timeIntervalSince1970: ended)
+            let time = RecordedTime(userInfo, startedAt: started)
+            let endedAt = time.map { started.addingTimeInterval($0.offset(of: stoppedAt)) } ?? stoppedAt
             Task { @MainActor in
                 Library.shared.watchFinished(id, startedAt: started, endedAt: endedAt, segmentCount: count)
-                Pipeline.shared.finished(id, startedAt: started, endedAt: endedAt, segmentCount: count)
+                Pipeline.shared.finished(id, startedAt: started, endedAt: endedAt, segmentCount: count,
+                                         pauses: time?.pauses, stoppedAt: stoppedAt)
             }
         default:
             break
@@ -350,14 +353,18 @@ extension Inbox: WCSessionDelegate {
         replyHandler(["ok": true])
         guard message["kind"] as? String == "wake" else { return }
         let reason = message["reason"] as? String ?? "?"
-        // The start's own nudge carries the start, ahead of the queued copy.
+        // The start's own nudge carries the start, ahead of the queued copy;
+        // so does a pause's or a resume's.
         let start = (message["session"] as? String).flatMap { id in
             (message["sessionStartedAt"] as? Double).map { (id, Date(timeIntervalSince1970: $0)) }
         }
+        let time = start.flatMap { RecordedTime(message, startedAt: $0.1) }
         Task { @MainActor in
             let left = UIApplication.shared.backgroundTimeRemaining
             PhoneLog.shared.note("wc_wake", "\(reason) left=\(left > 999 ? "-" : "\(Int(left))s")")
-            if let (id, started) = start {
+            if let (id, _) = start, let time {
+                Pipeline.shared.pauseChanged(id, to: time)
+            } else if let (id, started) = start {
                 Library.shared.watchStarted(id, at: started)
                 Pipeline.shared.started(id, at: started)
             }
@@ -387,6 +394,7 @@ private struct SegmentInfo {
     let index: Int
     let offset: Double
     let duration: Double
+    let until: Date?
 
     init?(_ meta: [String: Any]) {
         guard meta["kind"] as? String == "audio",
@@ -400,5 +408,6 @@ private struct SegmentInfo {
         self.index = index
         self.offset = offset
         self.duration = duration
+        until = (meta["until"] as? Double).map(Date.init(timeIntervalSince1970:))
     }
 }

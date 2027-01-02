@@ -111,11 +111,11 @@ private struct RecordingScreen: View {
     @State private var dim = false
     @State private var holding = false
     @State private var ring: CGFloat = 0
-    @State private var pressedAt: Date?
+    @State private var pressTask: Task<Void, Never>?
     @State private var justMarked = false
-    @State private var hintFlash = false
 
     private static let holdDuration: TimeInterval = 1
+    private static let tapTime: TimeInterval = 0.2
 
     var body: some View {
         GeometryReader { geo in
@@ -131,11 +131,12 @@ private struct RecordingScreen: View {
                         .lineLimit(1)
                 }
 
-                LevelBars(levels: recorder.levels)
+                LevelBars(levels: recorder.levels, still: recorder.state == .paused)
                     .frame(height: 22 * scale)
-                    .opacity(recorder.state == .paused ? 0.3 : 1)
+                    .opacity(recorder.state == .paused ? 0.35 : 1)
                     .padding(.horizontal, 8)
-                    .padding(.top, 2)
+                    // Clear of the ring round the dot while it's held.
+                    .padding(.bottom, 3)
 
                 Spacer(minLength: 2)
 
@@ -148,20 +149,14 @@ private struct RecordingScreen: View {
                 }
                 .padding(.horizontal, 14 * scale)
 
-                if holding || hintFlash {
-                    Text(hint)
-                        .font(.system(size: 11, weight: holding ? .semibold : .medium))
-                        .foregroundStyle(Color.ink50)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .padding(.top, 6)
-                        // Clear of the screen's rounded corners.
-                        .padding(.bottom, 6)
-                } else {
-                    pauseButton(scale: scale)
-                        .padding(.top, 6)
-                        .padding(.bottom, 4)
-                }
+                Text(hint)
+                    .font(.system(size: 11, weight: holding || recorder.state == .paused ? .semibold : .medium))
+                    .foregroundStyle(holding || recorder.state == .paused ? Color.ink50 : Color.ink500)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .padding(.top, 6)
+                    // Clear of the screen's rounded corners.
+                    .padding(.bottom, 6)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -205,10 +200,10 @@ private struct RecordingScreen: View {
 
     private var hint: String {
         if holding { return String(localized: "Let go to keep recording") }
-        if hintFlash { return String(localized: "Hold the dot to stop") }
+        if recorder.state == .paused { return String(localized: "Tap to resume · hold to stop") }
         if recorder.state == .interrupted { return String(localized: "Paused by another app") }
         if recorder.sectionStartedAt != nil { return String(localized: "Tap [ ] to end the section") }
-        return String(localized: "Hold the dot to stop")
+        return String(localized: "Tap to pause · hold to stop")
     }
 
     // MARK: Controls
@@ -224,8 +219,8 @@ private struct RecordingScreen: View {
                 .background(justMarked ? Color.live : Color.ink800, in: Circle())
         }
         .buttonStyle(.plain)
-        .opacity(holding ? 0.35 : 1)
-        .disabled(holding)
+        .opacity(holding || recorder.state == .paused ? 0.35 : 1)
+        .disabled(holding || recorder.state == .paused)
         // Double tap marks too; stopping stays on the dot.
         .handGestureShortcut(.primaryAction)
         .accessibilityLabel("Mark this moment")
@@ -241,34 +236,16 @@ private struct RecordingScreen: View {
                 .background(open ? Color.live : Color.ink800, in: Circle())
         }
         .buttonStyle(.plain)
-        .opacity(holding ? 0.35 : 1)
-        .disabled(holding)
+        .opacity(holding || recorder.state == .paused ? 0.35 : 1)
+        .disabled(holding || recorder.state == .paused)
         .accessibilityLabel(open ? String(localized: "End section") : String(localized: "Start section"))
-    }
-
-    private func pauseButton(scale: CGFloat) -> some View {
-        let paused = recorder.state == .paused
-        return Button(action: recorder.togglePause) {
-            HStack(spacing: 5) {
-                Image(systemName: paused ? "play.fill" : "pause.fill")
-                    .font(.system(size: 10 * scale, weight: .bold))
-                Text(paused ? String(localized: "Resume") : String(localized: "Pause"))
-                    .font(.system(size: 12 * scale, weight: .semibold))
-            }
-            .foregroundStyle(paused ? Color.ink50 : Color.ink400)
-            .padding(.horizontal, 14 * scale)
-            .frame(height: 26 * scale)
-            .background(paused ? Color.live : Color.ink800, in: Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(paused ? String(localized: "Resume recording") : String(localized: "Pause recording"))
     }
 
     private func dot(size: CGFloat) -> some View {
         let paused = recorder.state == .paused || recorder.state == .interrupted
         return ZStack {
             Circle()
-                .fill(paused ? Color.ink700 : Color.live)
+                .fill(paused ? Color.ink800 : Color.live)
                 .frame(width: holding ? size * 0.95 : size, height: holding ? size * 0.95 : size)
                 .opacity(holding ? 1 : (dim && !paused) ? 0.7 : 1)
                 .animation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true), value: dim)
@@ -276,6 +253,13 @@ private struct RecordingScreen: View {
                 .fill(Color.ink50)
                 .frame(width: size * 0.275, height: size * 0.275)
                 .opacity(holding ? 1 : 0)
+            HStack(spacing: size * 0.1) {
+                ForEach(0..<2, id: \.self) { _ in
+                    RoundedRectangle(cornerRadius: size * 0.03).fill(Color.ink50)
+                        .frame(width: size * 0.1, height: size * 0.32)
+                }
+            }
+            .opacity(paused && !holding ? 1 : 0)
             Group {
                 Circle().stroke(Color.ink50.opacity(0.18), lineWidth: 3).opacity(holding ? 1 : 0)
                 Circle()
@@ -287,40 +271,36 @@ private struct RecordingScreen: View {
         }
         .frame(width: size, height: size)
         .contentShape(Circle())
+        .onTapGesture { recorder.togglePause() }
         .onLongPressGesture(minimumDuration: Self.holdDuration, maximumDistance: 40) {
             recorder.stop()
         } onPressingChanged: { pressing in
             pressed(pressing)
         }
         .accessibilityElement()
-        .accessibilityLabel("Stop recording")
+        .accessibilityLabel(paused ? String(localized: "Resume recording") : String(localized: "Pause recording"))
+        .accessibilityHint("Hold for a second to stop")
         .accessibilityAddTraits(.isButton)
-        .accessibilityAction { recorder.stop() }
+        .accessibilityAction { recorder.togglePause() }
+        .accessibilityAction(named: "Stop recording") { recorder.stop() }
     }
 
+    /// The ring waits a moment, so a tap that pauses doesn't flash it.
     private func pressed(_ pressing: Bool) {
+        pressTask?.cancel()
         if pressing {
-            pressedAt = .now
-            WKInterfaceDevice.current().play(.click)
-            withAnimation(.easeOut(duration: 0.12)) { holding = true }
-            withAnimation(.linear(duration: Self.holdDuration)) { ring = 1 }
+            pressTask = Task {
+                try? await Task.sleep(for: .seconds(Self.tapTime))
+                guard !Task.isCancelled else { return }
+                WKInterfaceDevice.current().play(.click)
+                withAnimation(.easeOut(duration: 0.12)) { holding = true }
+                withAnimation(.linear(duration: Self.holdDuration - Self.tapTime)) { ring = 1 }
+            }
         } else {
-            let wasTap = pressedAt.map { Date.now.timeIntervalSince($0) < 0.25 } ?? false
-            pressedAt = nil
             withAnimation(.easeOut(duration: 0.2)) {
                 holding = false
                 ring = 0
             }
-            if wasTap { flashHint() }
-        }
-    }
-
-    /// A tap on the dot is someone trying to stop: say how.
-    private func flashHint() {
-        hintFlash = true
-        Task {
-            try? await Task.sleep(for: .seconds(1.5))
-            hintFlash = false
         }
     }
 
@@ -370,6 +350,8 @@ private struct Brackets: Shape {
 /// 30 thin bars, oldest dim on the left, the newest orange on the right.
 private struct LevelBars: View {
     let levels: [Float]
+    /// Paused: nothing is being heard, so nothing is orange.
+    var still = false
 
     var body: some View {
         GeometryReader { geo in
@@ -377,7 +359,7 @@ private struct LevelBars: View {
                 ForEach(Array(levels.enumerated()), id: \.offset) { i, level in
                     let age = Double(i) / Double(max(1, levels.count - 1))
                     Capsule()
-                        .fill(i == levels.count - 1 ? Color.live : Color.white.opacity(0.25 + 0.75 * age))
+                        .fill(i == levels.count - 1 && !still ? Color.live : Color.white.opacity(0.25 + 0.75 * age))
                         .frame(width: 2, height: max(2, CGFloat(level) * geo.size.height))
                         .frame(maxWidth: .infinity)
                 }

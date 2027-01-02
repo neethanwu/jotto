@@ -22,6 +22,7 @@ struct JottoApp: App {
             // offers only services that operate there.
             _ = StoreRegion.shared
         }
+        MainActor.assumeIsolated { PhoneRecorder.shared.restorePaused() }
         #if DEBUG
         MainActor.assumeIsolated { Pipeline.shared.simulateRecordingIfRequested() }
         #endif

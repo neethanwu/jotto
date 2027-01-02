@@ -82,7 +82,7 @@ final class Pipeline {
     private func nameFromCalendar(_ id: String) {
         guard CalendarTitles.shared.isOn, let r = store.recordings[id], r.imported == nil, !r.titleByUser,
               r.title == nil || r.titleFromCalendar == true else { return }
-        let name = CalendarTitles.shared.title(from: r.startedAt, to: r.endedAt)
+        let name = CalendarTitles.shared.title(from: r.startedAt, to: r.endedByClock)
         guard name != r.title else { return }
         store.update(id, startedAt: r.startedAt) {
             $0.title = name
@@ -107,7 +107,7 @@ final class Pipeline {
     }
 
     /// The audio is already at `AudioFiles.url(session:index:)`.
-    func segmentArrived(_ id: String, startedAt: Date, index: Int, offset: Double, duration: Double) {
+    func segmentArrived(_ id: String, startedAt: Date, index: Int, offset: Double, duration: Double, until: Date? = nil) {
         guard !store.isDeleted(id) else {
             try? FileManager.default.removeItem(at: AudioFiles.url(session: id, index: index))
             return
@@ -120,7 +120,7 @@ final class Pipeline {
             // Record only: the part is done as soon as it's here, with
             // no words to wait for.
             if r.isRecordOnly { segment.phrases = [] }
-            again = r.partArrived(segment)
+            again = r.partArrived(segment, until: until)
         }
         if again { HandedOn.forget(id) }
         if store.recordings[id]?.isEnded == false { Library.shared.reopened(id) }
@@ -140,22 +140,40 @@ final class Pipeline {
     /// Longest a section runs before it closes itself, as on the watch.
     static let sectionLimit: Double = 10 * 60
 
-    func setPaused(_ id: String, startedAt: Date, paused: Bool, at now: Date = .now) {
-        store.update(id, startedAt: startedAt) { r in
-            r.setPaused(paused, at: now)
+    /// Paused or resumed, on the watch or here. A section left open on the
+    /// phone ends with the pause, as one on the watch does.
+    func pauseChanged(_ id: String, to time: RecordedTime) {
+        guard !store.isDeleted(id) else { return }
+        if time.isPaused, let start = openSections.removeValue(forKey: id) {
+            markedSection(id, startedAt: time.startedAt, start: start, end: min(time.offset(), start + Self.sectionLimit))
+            if PhoneRecorder.shared.sessionID != id { Inbox.shared.tellWatchMarked(id, section: true) }
         }
+        var again = false
+        store.update(id, startedAt: time.startedAt) { again = $0.take(time) }
+        if again {
+            HandedOn.forget(id)
+            Library.shared.reopened(id)
+        }
+        LiveActivities.shared.sync()
         LiveActivities.shared.update(id)
         changed()
     }
 
+    /// Where in a recording going on it is now; nil while it's paused.
+    private func offsetNow(_ id: String, startedAt: Date) -> Double? {
+        guard let r = store.recordings[id] else { return Date.now.timeIntervalSince(startedAt) }
+        return r.isPaused ? nil : r.elapsed()
+    }
+
     func markNow(_ id: String, startedAt: Date) {
-        marked(id, startedAt: startedAt, offset: Date.now.timeIntervalSince(startedAt))
+        guard let now = offsetNow(id, startedAt: startedAt) else { return }
+        marked(id, startedAt: startedAt, offset: now)
         Inbox.shared.tellWatchMarked(id, section: false)
         changed()
     }
 
     func toggleSection(_ id: String, startedAt: Date) {
-        let now = Date.now.timeIntervalSince(startedAt)
+        guard let now = offsetNow(id, startedAt: startedAt) else { return }
         if let start = openSections.removeValue(forKey: id) {
             markedSection(id, startedAt: startedAt, start: start, end: min(now, start + Self.sectionLimit))
             Inbox.shared.tellWatchMarked(id, section: true)
@@ -170,7 +188,10 @@ final class Pipeline {
     /// here, and dropped (as on the watch, `Recorder.shortest`).
     static let shortest: TimeInterval = 3
 
-    func finished(_ id: String, startedAt: Date, endedAt: Date, segmentCount: Int) {
+    /// `endedAt` is the start plus what was recorded; with pauses, the
+    /// clock said `stoppedAt`.
+    func finished(_ id: String, startedAt: Date, endedAt: Date, segmentCount: Int,
+                  pauses: [RecordedTime.Pause]? = nil, stoppedAt: Date? = nil) {
         if endedAt.timeIntervalSince(startedAt) < Self.shortest {
             openSections[id] = nil
             store.delete(id)
@@ -186,8 +207,7 @@ final class Pipeline {
         var again = false
         store.update(id, startedAt: startedAt) { r in
             stampMode(&r)
-            r.setPaused(false, at: endedAt)
-            again = r.watchStopped(at: endedAt, segmentCount: segmentCount)
+            again = r.watchStopped(at: endedAt, segmentCount: segmentCount, pauses: pauses, stopped: stoppedAt)
             r.heardAt = .now
             // Places marked after the stop came in late (the stop reached
             // this iPhone after a while) and aren't where it was said.
@@ -633,7 +653,7 @@ final class Pipeline {
         // Not when the speech model couldn't have heard it anyway (still
         // downloading), nor for one from days ago.
         guard UIApplication.shared.applicationState != .background, waiting == nil, !transcriberNotReady,
-              let r = store.recordings[id], !r.isRecordOnly, r.onPhone != true, let ended = r.endedAt,
+              let r = store.recordings[id], !r.isRecordOnly, r.onPhone != true, let ended = r.endedByClock,
               Date.now.timeIntervalSince(ended) > 120, Date.now.timeIntervalSince(ended) < 86_400 else { return }
         PlaceTracker.shared.recordingWaited(id)
     }
@@ -794,9 +814,12 @@ final class Pipeline {
     /// look live for ever. After half an hour with nothing new, it ends
     /// where its last part did; a part or finish arriving later still counts.
     private func closeAbandoned() {
-        for r in store.recordings.values where r.endedAt == nil && r.imported == nil && !r.isPaused {
+        for r in store.recordings.values where r.endedAt == nil && r.imported == nil {
+            // Paused here, and jotto still has it.
+            if r.isPaused, PhoneRecorder.shared.sessionID == r.id { continue }
             let heard = r.heardAt ?? r.startedAt
-            guard Date.now.timeIntervalSince(heard) > Self.abandonedAfter else { continue }
+            // Nothing is heard from a watch while it's paused there.
+            guard Date.now.timeIntervalSince(heard) > (r.isPaused ? Self.pausedFor : Self.abandonedAfter) else { continue }
             let lastPart = r.segments.values.map { $0.offset + $0.duration }.max() ?? 0
             store.update(r.id, startedAt: r.startedAt) {
                 $0.endedAt = r.startedAt.addingTimeInterval(lastPart)
@@ -811,6 +834,8 @@ final class Pipeline {
     }
 
     nonisolated static let abandonedAfter: TimeInterval = 30 * 60
+    /// A paused recording nobody came back to counts as over after this.
+    nonisolated static let pausedFor: TimeInterval = 12 * 3600
 
     /// Bump when `Paragraphs` lays text out differently.
     private static let layoutVersion = 3
@@ -964,7 +989,7 @@ final class Pipeline {
     }
 
     private func giveUpOnMissing(_ r: LocalRecording) -> Bool {
-        guard let ended = r.endedAt, let count = r.segmentCount,
+        guard let ended = r.endedByClock, let count = r.segmentCount,
               Date.now.timeIntervalSince(ended) > Self.missingTimeout else { return false }
         let have = r.segments.count
         if have < count {
@@ -1307,6 +1332,10 @@ extension Pipeline {
             Library.shared.watchStarted(id, at: startedAt)
             started(id, at: startedAt)
             marked(id, startedAt: startedAt, offset: 120)
+            // Paused on the watch, for screenshots.
+            if ProcessInfo.processInfo.environment["JOTTO_SIMULATE_PAUSED"] != nil {
+                pauseChanged(id, to: RecordedTime(startedAt: startedAt, pausedAt: startedAt.addingTimeInterval(300)))
+            }
         }
         guard let dir = ProcessInfo.processInfo.environment["JOTTO_SIMULATE_RECORDING"] else { return }
         // "5": the parts come five seconds after launch, so jotto can be

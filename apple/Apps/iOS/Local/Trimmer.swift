@@ -90,8 +90,13 @@ enum Trimmer {
 
     /// The recording as it is once cut, and the audio files that go with it.
     static func cut(_ r: LocalRecording, from a: Double, to b: Double, id: String) -> (LocalRecording, [Piece]) {
-        var out = LocalRecording(id: id, startedAt: r.startedAt.addingTimeInterval(a))
+        var out = LocalRecording(id: id, startedAt: r.time.date(at: a))
         out.endedAt = out.startedAt.addingTimeInterval(b - a)
+        let pauses = (r.pauses ?? []).filter { $0.at > a && $0.at < b }.map { RecordedTime.Pause(at: $0.at - a, seconds: $0.seconds) }
+        if !pauses.isEmpty {
+            out.pauses = pauses
+            out.stoppedAt = r.time.date(at: b)
+        }
 
         var pieces: [Piece] = []
         var index = 0

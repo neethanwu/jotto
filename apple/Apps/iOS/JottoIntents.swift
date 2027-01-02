@@ -84,7 +84,7 @@ struct RecordingEntity: AppEntity {
             id: r.id,
             title: r.title ?? Format.provisionalTitle(r.startedAt),
             date: r.startedAt,
-            seconds: (r.endedAt ?? .now).timeIntervalSince(r.startedAt),
+            seconds: r.elapsed(),
             isReady: r.status == "ready",
             summary: r.summary ?? ""
         )
@@ -264,12 +264,13 @@ enum HandedOn {
 }
 
 enum IntentFailure: LocalizedError {
-    case nothingYet, nothingThatDay, notRecording, notReady, gone, noAudio, audioComing
+    case nothingYet, nothingThatDay, notRecording, paused, notReady, gone, noAudio, audioComing
     var errorDescription: String? {
         switch self {
         case .nothingYet: String(localized: "There are no finished recordings yet.")
         case .nothingThatDay: String(localized: "Nothing was recorded that day.")
         case .notRecording: String(localized: "Nothing is recording.")
+        case .paused: String(localized: "The recording is paused.")
         case .notReady: String(localized: "That recording is still being transcribed. Its transcript is usually ready about a minute after it ends.")
         case .gone: String(localized: "That recording isn't in jotto any more.")
         case .noAudio: String(localized: "jotto doesn't have that recording's audio any more. How long audio is kept is in Settings → Keep audio.")
@@ -535,8 +536,9 @@ struct MarkNowIntent: AppIntent {
         guard let live = LocalStore.shared.recordings.values
             .filter({ $0.endedAt == nil && $0.imported == nil })
             .max(by: { $0.startedAt < $1.startedAt }) else { throw IntentFailure.notRecording }
+        guard !live.isPaused else { throw IntentFailure.paused }
         Pipeline.shared.markNow(live.id, startedAt: live.startedAt)
-        return .result(dialog: "Marked at \(Format.clock(Date.now.timeIntervalSince(live.startedAt))).")
+        return .result(dialog: "Marked at \(Format.clock(live.elapsed())).")
     }
 }
 

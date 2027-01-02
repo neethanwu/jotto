@@ -27,7 +27,7 @@ struct RecordingLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.leading) {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 7) {
-                            Circle().fill(context.state.paused == true ? ink500 : orange).frame(width: 10, height: 10)
+                            Dot(paused: context.state.paused == true, size: 10)
                             Text(context.state.paused == true
                                  ? String(localized: "Paused")
                                  : String(localized: "recording.inProgress", defaultValue: "Recording"))
@@ -44,20 +44,9 @@ struct RecordingLiveActivity: Widget {
                     .frame(maxHeight: .infinity, alignment: .center)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    if context.state.paused == true {
-                        Text("Paused")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(ink500)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
-                            .padding(.trailing, 6)
-                    } else {
-                        Text(context.attributes.startedAt, style: .timer)
-                            .font(.system(size: 28, weight: .medium).monospacedDigit())
-                            .foregroundStyle(ink50)
-                            .multilineTextAlignment(.trailing)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
-                            .padding(.trailing, 6)
-                    }
+                    Elapsed(context: context, size: 28)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+                        .padding(.trailing, 6)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(alignment: .leading, spacing: 10) {
@@ -77,25 +66,14 @@ struct RecordingLiveActivity: Widget {
                     .padding(.top, 6)
                 }
             } compactLeading: {
-                Circle().fill(context.state.paused == true ? ink500 : orange).frame(width: 12, height: 12).padding(.leading, 4)
+                Dot(paused: context.state.paused == true, size: 12).padding(.leading, 4)
             } compactTrailing: {
-                if context.state.paused == true {
-                    Image(systemName: "pause.fill")
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(ink500)
-                        .frame(width: 24)
-                } else {
-                    Text(context.attributes.startedAt, style: .timer)
-                        .font(.system(size: 14, weight: .medium).monospacedDigit())
-                        .foregroundStyle(ink50)
-                        .multilineTextAlignment(.trailing)
-                        .frame(width: 50)
-                }
+                Elapsed(context: context, size: 14).frame(width: 50, alignment: .trailing)
             } minimal: {
-                Circle().fill(context.state.paused == true ? ink500 : orange).frame(width: 12, height: 12)
+                Dot(paused: context.state.paused == true, size: 12)
             }
             .widgetURL(Self.url(context))
-            .keylineTint(orange)
+            .keylineTint(context.state.paused == true ? ink500 : orange)
         }
     }
 
@@ -105,6 +83,9 @@ struct RecordingLiveActivity: Widget {
 
     /// "Since 14:00 · 2 marks"; in the island, "14:00 · 2 marks".
     static func meta(_ context: ActivityViewContext<RecordingActivity>, short: Bool = false) -> String {
+        if context.state.watchAway == true {
+            return context.state.paused == true ? String(localized: "Resume it on your watch") : String(localized: "Pause it on your watch")
+        }
         let time = context.attributes.startedAt.formatted(date: .omitted, time: .shortened)
         let marks = context.state.marks
         if short {
@@ -126,7 +107,7 @@ private struct LockScreenView: View {
     var body: some View {
         VStack(spacing: 12) {
             HStack(spacing: 12) {
-                Circle().fill(context.state.paused == true ? ink500 : orange).frame(width: 32, height: 32)
+                Dot(paused: context.state.paused == true, size: 32)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(context.state.paused == true
                          ? String(localized: "Paused")
@@ -137,18 +118,8 @@ private struct LockScreenView: View {
                         .foregroundStyle(ink500)
                 }
                 Spacer(minLength: 8)
-                if context.state.paused == true {
-                    Image(systemName: "pause.fill")
-                        .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(ink500)
-                        .frame(maxWidth: 120, alignment: .trailing)
-                } else {
-                    Text(context.attributes.startedAt, style: .timer)
-                        .font(.system(size: 30, weight: .medium).monospacedDigit())
-                        .foregroundStyle(ink50)
-                        .multilineTextAlignment(.trailing)
-                        .frame(maxWidth: 120, alignment: .trailing)
-                }
+                Elapsed(context: context, size: 30)
+                    .frame(maxWidth: 120, alignment: .trailing)
             }
             // No transcript on the lock screen: anyone can see it.
             Controls(context: context)
@@ -157,7 +128,53 @@ private struct LockScreenView: View {
     }
 }
 
-/// The wordmark, then Mark and Section, as on the phone's Live screen.
+/// Orange while it records; grey with pause bars while it's paused.
+private struct Dot: View {
+    let paused: Bool
+    let size: CGFloat
+
+    var body: some View {
+        ZStack {
+            Circle().fill(paused ? ink800 : orange)
+            if paused {
+                HStack(spacing: size * 0.11) {
+                    ForEach(0..<2, id: \.self) { _ in
+                        RoundedRectangle(cornerRadius: size * 0.03).fill(ink50).frame(width: size * 0.11, height: size * 0.36)
+                    }
+                }
+            }
+        }
+        .frame(width: size, height: size)
+    }
+}
+
+/// What has been recorded, pauses left out; still while it's paused.
+private struct Elapsed: View {
+    let context: ActivityViewContext<RecordingActivity>
+    let size: CGFloat
+
+    var body: some View {
+        text
+            .font(.system(size: size, weight: .medium).monospacedDigit())
+            .foregroundStyle(context.state.paused == true ? ink500 : ink50)
+            .multilineTextAlignment(.trailing)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+    }
+
+    private var text: Text {
+        if context.state.paused == true, let length = context.state.length {
+            let s = max(0, Int(length))
+            return Text(verbatim: s >= 3600
+                ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
+                : String(format: "%d:%02d", s / 60, s % 60))
+        }
+        return Text(context.state.countsFrom ?? context.attributes.startedAt, style: .timer)
+    }
+}
+
+/// The wordmark, then Mark, Section and Pause, as on the phone's Live
+/// screen. Paused, there is only carrying on.
 private struct Controls: View {
     let context: ActivityViewContext<RecordingActivity>
     /// Shorter pills in the island, where height is tight.
@@ -167,21 +184,40 @@ private struct Controls: View {
         HStack(spacing: 8) {
             Image("Wordmark").resizable().scaledToFit().frame(height: 16).accessibilityLabel("jotto")
             Spacer()
-            Button(intent: MarkMomentIntent(sessionID: context.attributes.sessionID)) {
-                HStack(spacing: 6) {
-                    Image(systemName: "star.fill").font(.system(size: 11, weight: .bold))
-                    Text("Mark")
+            if context.state.paused == true {
+                Button(intent: ResumeRecordingIntent(sessionID: context.attributes.sessionID)) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "play.fill").font(.system(size: 11, weight: .bold))
+                        Text("Resume")
+                    }
                 }
-            }
-            .buttonStyle(Pill(accent: false, height: compact ? 30 : 34))
-            Button(intent: ToggleSectionIntent(sessionID: context.attributes.sessionID)) {
-                HStack(spacing: 6) {
-                    Brackets().stroke(style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
-                        .frame(width: 11, height: 11)
-                    Text(context.state.sectionOpen ? String(localized: "End section") : String(localized: "Section"))
+                .buttonStyle(Pill(accent: false, height: compact ? 30 : 34, light: true))
+            } else {
+                Button(intent: MarkMomentIntent(sessionID: context.attributes.sessionID)) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "star.fill").font(.system(size: 11, weight: .bold))
+                        Text("Mark")
+                    }
                 }
+                .buttonStyle(Pill(accent: false, height: compact ? 30 : 34))
+                Button(intent: ToggleSectionIntent(sessionID: context.attributes.sessionID)) {
+                    HStack(spacing: 6) {
+                        Brackets().stroke(style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
+                            .frame(width: 11, height: 11)
+                        Text(context.state.sectionOpen ? String(localized: "End section") : String(localized: "Section"))
+                    }
+                }
+                .buttonStyle(Pill(accent: context.state.sectionOpen, height: compact ? 30 : 34))
+                Button(intent: PauseRecordingIntent(sessionID: context.attributes.sessionID)) {
+                    Image(systemName: "pause.fill")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(ink50)
+                        .frame(width: compact ? 30 : 34, height: compact ? 30 : 34)
+                        .background(ink800, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Pause recording")
             }
-            .buttonStyle(Pill(accent: context.state.sectionOpen, height: compact ? 30 : 34))
         }
     }
 }
@@ -189,14 +225,17 @@ private struct Controls: View {
 private struct Pill: ButtonStyle {
     let accent: Bool
     let height: CGFloat
+    /// The one thing to do: light, as the main button.
+    var light = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(accent ? orange : ink50)
+            .lineLimit(1)
+            .foregroundStyle(accent ? orange : light ? .black : ink50)
             .padding(.horizontal, 12)
             .frame(height: height)
-            .background(ink800, in: Capsule())
+            .background(light ? ink50 : ink800, in: Capsule())
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }

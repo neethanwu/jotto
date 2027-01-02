@@ -5,7 +5,7 @@ import SwiftUI
 /// transcript as it arrives (about a minute behind, since the watch sends
 /// audio in parts of about a minute). Hold the dot for a second to stop,
 /// as on the watch: the phone asks the watch to stop, or stops itself when
-/// the recording is on the phone.
+/// the recording is on the phone. A tap on the dot pauses and resumes.
 struct LiveView: View {
     let id: String
 
@@ -17,6 +17,10 @@ struct LiveView: View {
     @State private var holding = false
     /// When the phone asked the watch to stop, until the recording ends.
     @State private var stopAskedAt: Date?
+    /// Pause or resume, asked of the watch and not yet answered; then
+    /// whether it couldn't be reached.
+    @State private var asking: Bool?
+    @State private var askFailed: Bool?
     /// How far the screen has been pulled down to close it.
     @State private var pull: CGFloat = 0
     private var pipeline: Pipeline { .shared }
@@ -57,32 +61,33 @@ struct LiveView: View {
             }
             .padding(.top, 40)
 
-            LevelStrip()
-                .opacity(isPaused ? 0.3 : 1)
+            LevelStrip(still: isPaused)
                 .padding(.top, 16)
 
-            HoldToStopDot(holding: $holding) { stop() }
+            HoldToStopDot(holding: $holding, paused: isPaused) { togglePause() } onStop: { stop() }
+                // Dimmed until the watch has answered.
+                .opacity(asking == nil ? 1 : 0.5)
+                .animation(.easeOut(duration: 0.2), value: asking)
                 .padding(.top, 24)
 
             if let startedAt {
                 HStack(spacing: 10) {
-                    LivePill(label: isPaused ? String(localized: "Resume") : String(localized: "Pause"),
-                             systemImage: isPaused ? "play.fill" : "pause.fill",
-                             accent: isPaused) { togglePause(startedAt) }
                     LivePill(label: String(localized: "Mark"), glyph: .star, accent: justMarked) { mark(startedAt) }
                     LivePill(label: sectionOpen ? String(localized: "End section") : String(localized: "Section"), glyph: .brackets, accent: sectionOpen) {
                         pipeline.toggleSection(id, startedAt: startedAt)
                     }
                 }
+                .opacity(isPaused ? 0.35 : 1)
+                .disabled(isPaused)
                 .padding(.top, 20)
                 .sensoryFeedback(.impact(weight: .medium), trigger: highlightCount)
                 .sensoryFeedback(.selection, trigger: sectionOpen)
-                .sensoryFeedback(.selection, trigger: isPaused)
+                .sensoryFeedback(.impact(weight: .medium), trigger: isPaused)
 
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     Text(metaLine(startedAt, now: context.date))
                     .font(.scaled(13, .medium, relativeTo: .footnote))
-                    .foregroundStyle(Color.ink500)
+                    .foregroundStyle(isPaused ? Color.ink50 : Color.ink500)
                     .contentTransition(.numericText())
                 }
                     .padding(.top, 20)
@@ -154,14 +159,24 @@ struct LiveView: View {
             ?? 0
     }
 
-    private func togglePause(_ startedAt: Date) {
+    /// On this iPhone at once; on the watch, once it says it has.
+    private func togglePause() {
         if onPhone {
-            PhoneRecorder.shared.togglePause()
+            if PhoneRecorder.shared.paused { PhoneRecorder.shared.resume() } else { PhoneRecorder.shared.pause() }
             return
         }
-        let next = !isPaused
-        pipeline.setPaused(id, startedAt: startedAt, paused: next)
-        Inbox.shared.askWatchToPause(id, paused: next)
+        guard asking == nil else { return }
+        let pausing = !isPaused
+        asking = pausing
+        askFailed = nil
+        Task {
+            let done = await Inbox.shared.askWatchToPause(id, paused: pausing)
+            asking = nil
+            guard !done else { return }
+            askFailed = pausing
+            try? await Task.sleep(for: .seconds(6))
+            if asking == nil { askFailed = nil }
+        }
     }
 
     private func stop() {
@@ -175,11 +190,17 @@ struct LiveView: View {
 
     private func metaLine(_ startedAt: Date, now: Date) -> String {
         if holding { return String(localized: "Keep holding to stop · let go to keep recording") }
-        if isPaused { return String(localized: "Paused · tap Resume to keep recording") }
+        if let asking { return asking ? String(localized: "Pausing on your watch") : String(localized: "Resuming on your watch") }
+        if let askFailed {
+            return askFailed
+                ? String(localized: "Couldn't reach your watch. Pause it on your wrist")
+                : String(localized: "Couldn't reach your watch. Resume it on your wrist")
+        }
         if onPhone, PhoneRecorder.shared.interrupted { return String(localized: "Paused while the microphone is in use · carries on after") }
         if let asked = stopAskedAt {
             return now.timeIntervalSince(asked) < 10 ? String(localized: "Stopping on your watch") : String(localized: "Couldn't reach your watch. Stop it on your wrist")
         }
+        if isPaused { return String(localized: "Paused · tap to resume, hold to stop") }
         let count = highlightCount
         if sectionOpen {
             return count == 0
@@ -187,8 +208,8 @@ struct LiveView: View {
                 : String(localized: "Section open · \(Format.plural(count, .mark))")
         }
         return count == 0
-            ? String(localized: "Since \(Format.time(startedAt)) · hold the dot to stop")
-            : String(localized: "\(Format.plural(count, .mark)) · hold the dot to stop")
+            ? String(localized: "Tap to pause · hold to stop")
+            : String(localized: "\(Format.plural(count, .mark)) · tap to pause, hold to stop")
     }
 
     private var lines: [String] {
@@ -213,7 +234,8 @@ struct LiveView: View {
                     .lineLimit(2)
             }
             if !reduceMotion && !lines.isEmpty {
-                Particles().frame(height: 96)
+                // Keeps its place while paused, so nothing below moves.
+                Particles().opacity(isPaused ? 0 : 1).frame(height: 96)
             }
             TimelineView(.periodic(from: .now, by: 0.5)) { context in
                 let blink = reduceMotion || Int(context.date.timeIntervalSinceReferenceDate * 2) % 2 == 0
@@ -223,7 +245,7 @@ struct LiveView: View {
                         ? String(localized: "Listening. Audio is saved when you stop")
                         : String(localized: "Listening. Text arrives about a minute behind")
                 (Text(lines.last.map(tail) ?? prompt)
-                    .foregroundStyle(lines.isEmpty ? Color.ink500 : Color.ink50)
+                    .foregroundStyle(lines.isEmpty || isPaused ? Color.ink500 : Color.ink50)
                     + Text(isPaused ? "" : "▍").foregroundStyle(Color.jLive.opacity(blink ? 1 : 0)))
                     .font(.caption22)
                     .tracking(-0.22)
@@ -334,6 +356,9 @@ final class LiveLevels {
 /// orange on the right. Reads the levels itself, so only it redraws ten
 /// times a second.
 private struct LevelStrip: View {
+    /// Paused: nothing is being heard, so nothing is orange.
+    let still: Bool
+
     var body: some View {
         let source = LiveLevels.shared
         let levels = source.levels
@@ -344,12 +369,12 @@ private struct LevelStrip: View {
                 let height = max(2, (CGFloat(level) * size.height).rounded())
                 let rect = CGRect(x: CGFloat(i) * step + (step - 2) / 2, y: (size.height - height) / 2, width: 2, height: height)
                 let age = Double(i) / Double(max(1, n - 1))
-                let color = i == n - 1 ? Color.jLive : Color.ink50.opacity(0.22 + 0.78 * age)
+                let color = i == n - 1 && !still ? Color.jLive : Color.ink50.opacity(0.22 + 0.78 * age)
                 context.fill(Path(roundedRect: rect, cornerRadius: 1), with: .color(color))
             }
         }
         .frame(width: 260, height: 28)
-        .opacity(source.flowing ? 1 : 0.35)
+        .opacity(source.flowing && !still ? 1 : 0.35)
         .animation(.easeOut(duration: 0.3), value: source.flowing)
         .accessibilityHidden(true)
     }
@@ -397,23 +422,15 @@ private struct Particles: View {
 /// ring; orange while a section is open or just after a mark.
 private struct LivePill: View {
     let label: String
-    var glyph: Glyph? = nil
-    var systemImage: String? = nil
+    let glyph: Glyph
     let accent: Bool
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 7) {
-                if let systemImage {
-                    Image(systemName: systemImage)
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(accent ? Color.jLive : Color.ink50)
-                        .frame(width: 15, height: 15)
-                } else if let glyph {
-                    GlyphView(glyph: glyph, color: accent ? .jLive : .ink50)
-                        .frame(width: 15, height: 15)
-                }
+                GlyphView(glyph: glyph, color: accent ? .jLive : .ink50)
+                    .frame(width: 15, height: 15)
                 Text(label)
                     .font(.scaled(15, .semibold, relativeTo: .subheadline))
                     .foregroundStyle(accent ? Color.jLive : Color.ink50)
@@ -430,48 +447,75 @@ private struct LivePill: View {
     }
 }
 
-/// The breathing dot, held for a second to stop, like the watch's: a
-/// ring fills around it while the finger stays; letting go early keeps
-/// recording.
+/// The breathing dot: a tap pauses and resumes, and holding it for a
+/// second stops, like the watch's: a ring fills around it while the finger
+/// stays; letting go early keeps recording. Paused, it is grey and still.
 private struct HoldToStopDot: View {
     @Binding var holding: Bool
+    let paused: Bool
+    let onTap: () -> Void
     let onStop: () -> Void
     @State private var progress: CGFloat = 0
     @State private var stops = 0
+    @State private var press: Task<Void, Never>?
+
+    private static let holdTime = 1.0
+    /// The ring waits this long, so a tap doesn't flash it.
+    private static let tapTime = 0.2
 
     var body: some View {
-        BreathingDot(size: 124)
-            .scaleEffect(holding ? 0.94 : 1)
-            .animation(.spring(duration: 0.25), value: holding)
-            .overlay {
-                ZStack {
-                    Circle().stroke(Color.ink800, lineWidth: 3).opacity(holding ? 1 : 0)
-                    Circle()
-                        .trim(from: 0, to: progress)
-                        .stroke(Color.jLive, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
+        ZStack {
+            if paused {
+                Circle().fill(Color.ink800).frame(width: 124, height: 124)
+                HStack(spacing: 12) {
+                    ForEach(0..<2, id: \.self) { _ in
+                        RoundedRectangle(cornerRadius: 4).fill(Color.ink50).frame(width: 12, height: 40)
+                    }
                 }
-                .frame(width: 144, height: 144)
-                .allowsHitTesting(false)
+            } else {
+                BreathingDot(size: 124)
             }
-            .contentShape(Circle())
-            .onLongPressGesture(minimumDuration: 1, maximumDistance: 40) {
-                stops += 1
-                onStop()
-            } onPressingChanged: { pressing in
-                holding = pressing
-                if pressing {
-                    withAnimation(.linear(duration: 1)) { progress = 1 }
-                } else {
-                    withAnimation(.easeOut(duration: 0.2)) { progress = 0 }
+        }
+        .scaleEffect(holding ? 0.94 : 1)
+        .animation(.spring(duration: 0.25), value: holding)
+        .overlay {
+            ZStack {
+                Circle().stroke(Color.ink800, lineWidth: 3).opacity(holding ? 1 : 0)
+                Circle()
+                    .trim(from: 0, to: progress)
+                    .stroke(paused ? Color.ink50 : Color.jLive, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+            }
+            .frame(width: 144, height: 144)
+            .allowsHitTesting(false)
+        }
+        .contentShape(Circle())
+        .onTapGesture { onTap() }
+        .onLongPressGesture(minimumDuration: Self.holdTime, maximumDistance: 40) {
+            stops += 1
+            onStop()
+        } onPressingChanged: { pressing in
+            press?.cancel()
+            if pressing {
+                press = Task {
+                    try? await Task.sleep(for: .seconds(Self.tapTime))
+                    guard !Task.isCancelled else { return }
+                    holding = true
+                    withAnimation(.linear(duration: Self.holdTime - Self.tapTime)) { progress = 1 }
                 }
+            } else {
+                holding = false
+                withAnimation(.easeOut(duration: 0.2)) { progress = 0 }
             }
-            .sensoryFeedback(.impact(weight: .light), trigger: holding) { _, now in now }
-            .sensoryFeedback(.success, trigger: stops)
-            .accessibilityElement()
-            .accessibilityLabel(String(localized: "recording.inProgress", defaultValue: "Recording"))
-            .accessibilityHint("Hold for a second to stop")
-            .accessibilityAction(named: "Stop recording") { onStop() }
+        }
+        .sensoryFeedback(.impact(weight: .light), trigger: holding) { _, now in now }
+        .sensoryFeedback(.success, trigger: stops)
+        .accessibilityElement()
+        .accessibilityLabel(paused ? String(localized: "Resume recording") : String(localized: "Pause recording"))
+        .accessibilityHint("Hold for a second to stop")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { onTap() }
+        .accessibilityAction(named: "Stop recording") { onStop() }
     }
 }
 

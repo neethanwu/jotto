@@ -249,8 +249,10 @@ final class PlaceTracker: NSObject {
         guard isOn else { return }
         let store = LocalStore.shared
         var added = false
-        for r in store.recordings.values where r.endedAt == nil && r.imported == nil {
-            guard let marks = Places.adding(fix, to: r.places ?? [], startedAt: r.startedAt, approximate: !isPrecise) else { continue }
+        for r in store.recordings.values where r.endedAt == nil && r.imported == nil && !r.isPaused {
+            // Counted from a start moved on by the pauses, as its offsets are.
+            let start = r.startedAt.addingTimeInterval(r.time.pausedTotal)
+            guard let marks = Places.adding(fix, to: r.places ?? [], startedAt: start, approximate: !isPrecise) else { continue }
             let count = r.places?.count ?? 0
             store.update(r.id, startedAt: r.startedAt) { $0.places = marks }
             if marks.count > count {

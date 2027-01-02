@@ -16,21 +16,20 @@ final class PhoneRecorder {
     static let shared = PhoneRecorder()
 
     private(set) var sessionID: String?
-    private(set) var startedAt: Date?
+    /// Its own time, pauses left out.
+    private(set) var time: RecordedTime? {
+        didSet { if let time { clock?.set(time) } }
+    }
+    /// The same for the writer; each recording has its own.
+    @ObservationIgnored private var clock: RecordedClock?
+    var startedAt: Date? { time?.startedAt }
     /// A call or another app has the microphone.
     private(set) var interrupted = false
-    /// Paused by the user.
-    private(set) var paused = false
-    private(set) var pausedAt: Date?
-    private(set) var pausedTotal: TimeInterval = 0
+    var paused: Bool { time?.isPaused == true }
     var isRecording: Bool { sessionID != nil }
 
-    /// Elapsed recording time excluding pauses.
-    func elapsed(at now: Date = .now) -> TimeInterval {
-        guard let startedAt else { return 0 }
-        let currentPause = paused ? (pausedAt.map { max(0, now.timeIntervalSince($0)) } ?? 0) : 0
-        return max(0, now.timeIntervalSince(startedAt) - pausedTotal - currentPause)
-    }
+    /// Seconds recorded, pauses left out.
+    func elapsed(at now: Date = .now) -> TimeInterval { time?.offset(of: now) ?? 0 }
 
     @ObservationIgnored private let engine = AVAudioEngine()
     @ObservationIgnored private var writer: SegmentWriter?
@@ -70,7 +69,10 @@ final class PhoneRecorder {
     /// difference. If the microphone doesn't start, the activity comes
     /// down again.
     func start() async throws -> String {
-        if let sessionID { return sessionID }
+        if let sessionID {
+            if paused, !resume() { throw StartError.couldNotStart(String(localized: "The microphone didn't start.")) }
+            return sessionID
+        }
         guard await AVAudioApplication.requestRecordPermission() else { throw StartError.noMicrophone }
         let uuid = UUID()
         let id = uuid.uuidString.lowercased()
@@ -86,24 +88,16 @@ final class PhoneRecorder {
             throw StartError.couldNotStart(error.localizedDescription)
         }
 
-        writer = SegmentWriter(
-            directory: URL.temporaryDirectory.appending(path: "PhoneSegments"),
-            sessionID: uuid,
-            onSegmentClosed: Self.closed(id: id, startedAt: startedAt),
-            onError: { PhoneLog.shared.later("phone_writer_error", $0) }
-        )
+        prepare(uuid, time: RecordedTime(startedAt: startedAt))
         guard startEngine() else {
             writer = nil
+            time = nil
+            sessionID = nil
             try? AVAudioSession.sharedInstance().setActive(false)
             LiveActivities.shared.abandon(id)
             throw StartError.couldNotStart(String(localized: "The microphone didn't start."))
         }
-        self.sessionID = id
-        self.startedAt = startedAt
         interrupted = false
-        paused = false
-        pausedAt = nil
-        pausedTotal = 0
         Library.shared.watchStarted(id, at: startedAt)
         Pipeline.shared.started(id, at: startedAt)
         LocalStore.shared.update(id, startedAt: startedAt) { $0.onPhone = true }
@@ -111,68 +105,108 @@ final class PhoneRecorder {
         return id
     }
 
+    /// The recording's id, its time, and a writer numbering parts from `parts`.
+    private func prepare(_ uuid: UUID, time: RecordedTime, parts: Int = 0) {
+        let id = uuid.uuidString.lowercased()
+        let clock = RecordedClock(time)
+        self.clock = clock
+        self.time = time
+        sessionID = id
+        writer = SegmentWriter(
+            directory: URL.temporaryDirectory.appending(path: "PhoneSegments"),
+            sessionID: uuid,
+            from: parts,
+            onSegmentClosed: Self.closed(id: id, startedAt: time.startedAt, clock: clock),
+            onError: { PhoneLog.shared.later("phone_writer_error", $0) }
+        )
+    }
+
+    // MARK: - Pausing
+
     func pause() {
-        guard let id = sessionID, let startedAt, !paused else { return }
-        paused = true
-        pausedAt = .now
+        guard let id = sessionID, let uuid = UUID(uuidString: id), !paused else { return }
         stopEngine()
-        // Close the current part so the paused gap never hides inside one file.
-        writer?.finish()
+        // Closes the part, so the pause never hides inside one file.
+        let parts = writer?.finish() ?? 0
+        time?.pause()
+        interrupted = false
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-        Pipeline.shared.setPaused(id, startedAt: startedAt, paused: true)
+        guard let time else { return }
+        PausedRecording(session: uuid, time: time, parts: parts).save()
+        StillPaused.schedule(session: id)
+        Pipeline.shared.pauseChanged(id, to: time)
         PhoneLog.shared.note("phone_pause", id)
     }
 
-    func resume() {
-        guard let id = sessionID, let startedAt, paused else { return }
+    /// False if the microphone wouldn't start: it stays paused.
+    @discardableResult
+    func resume() -> Bool {
+        guard let id = sessionID, paused else { return sessionID != nil }
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.record, mode: .default)
             try session.setActive(true)
         } catch {
-            PhoneLog.shared.note("phone_resume_failed", "user \(error.localizedDescription)")
-            return
+            PhoneLog.shared.note("phone_resume_failed", "user \(error.localizedDescription) state=\(UIApplication.shared.applicationState.rawValue)")
+            return false
         }
-        guard startEngine() else { return }
-        if let began = pausedAt {
-            pausedTotal += max(0, Date.now.timeIntervalSince(began))
+        guard startEngine() else {
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            return false
         }
-        pausedAt = nil
-        paused = false
+        time?.resume()
         interrupted = false
-        Pipeline.shared.setPaused(id, startedAt: startedAt, paused: false)
+        PausedRecording.clear()
+        StillPaused.cancel()
+        if let time { Pipeline.shared.pauseChanged(id, to: time) }
         PhoneLog.shared.note("phone_resume", id)
+        return true
     }
 
-    func togglePause() {
-        paused ? resume() : pause()
+    /// iOS closed jotto while a recording was paused: it is paused still,
+    /// and carries on from where it was. Left for half a day, it's over.
+    func restorePaused() {
+        guard sessionID == nil, let saved = PausedRecording.load() else { return }
+        let id = saved.session.uuidString.lowercased()
+        guard let r = LocalStore.shared.recordings[id], !r.isEnded else {
+            PausedRecording.clear()
+            StillPaused.cancel()
+            return
+        }
+        prepare(saved.session, time: saved.time, parts: saved.parts)
+        PhoneLog.shared.note("phone_paused_restored", id)
+        if Date.now.timeIntervalSince(saved.time.changedAt) > Pipeline.pausedFor { stop() }
     }
 
     func stop() {
-        guard let id = sessionID, let startedAt else { return }
+        guard let id = sessionID, var time else { return }
         stopEngine()
+        PausedRecording.clear()
+        StillPaused.cancel()
         let count = writer?.finish() ?? 0
         writer = nil
         sessionID = nil
-        self.startedAt = nil
+        self.time = nil
         interrupted = false
-        paused = false
-        pausedAt = nil
-        pausedTotal = 0
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-        let endedAt = Date.now
+        let stoppedAt = Date.now
+        // Stopped while paused: that pause ends here too.
+        time.resume(at: stoppedAt)
+        let startedAt = time.startedAt, pauses = time.pauses
+        let endedAt = startedAt.addingTimeInterval(time.offset(of: stoppedAt))
         // The last part is moved in on the main actor just after this; the
         // pipeline waits for every part the count says there is.
         Task { @MainActor in
             Library.shared.watchFinished(id, startedAt: startedAt, endedAt: endedAt, segmentCount: count)
-            Pipeline.shared.finished(id, startedAt: startedAt, endedAt: endedAt, segmentCount: count)
+            Pipeline.shared.finished(id, startedAt: startedAt, endedAt: endedAt, segmentCount: count,
+                                     pauses: pauses, stoppedAt: stoppedAt)
         }
         PhoneLog.shared.note("phone_stop", "\(id) parts=\(count)")
     }
 
     /// A part is done: into the recording's folder, as if the watch sent it.
     /// Built outside the main actor: the writer calls it on the audio thread.
-    nonisolated private static func closed(id: String, startedAt: Date) -> @Sendable (ClosedSegment) -> Void {
+    nonisolated private static func closed(id: String, startedAt: Date, clock: RecordedClock) -> @Sendable (ClosedSegment) -> Void {
         { segment in
             let destination = AudioFiles.url(session: id, index: segment.index)
             try? FileManager.default.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -183,7 +217,7 @@ final class PhoneRecorder {
                 PhoneLog.shared.later("phone_segment_move_failed", error.localizedDescription)
                 return
             }
-            let offset = segment.startedAt.timeIntervalSince(startedAt)
+            let offset = clock.offset(of: segment.startedAt)
             let duration = segment.endedAt.timeIntervalSince(segment.startedAt)
             Task { @MainActor in
                 Library.shared.watchSent(id, startedAt: startedAt, index: segment.index)
@@ -270,8 +304,10 @@ final class PhoneRecorder {
 enum RecordStarter {
     enum Where { case watch, phone }
 
+    @MainActor
     static func start() async throws -> (id: String, on: Where) {
-        if let id = await Inbox.shared.askWatchToStart() {
+        // Paused here: recording means carrying on with that one.
+        if !PhoneRecorder.shared.paused, let id = await Inbox.shared.askWatchToStart() {
             return (id, .watch)
         }
         return (try await PhoneRecorder.shared.start(), .phone)

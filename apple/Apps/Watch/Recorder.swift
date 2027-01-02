@@ -16,17 +16,17 @@ final class Recorder {
     }
 
     private(set) var state: State = .idle
-    private(set) var startedAt: Date?
-    private(set) var pausedAt: Date?
-    private(set) var pausedTotal: TimeInterval = 0
+    /// Its own time, pauses left out; nil when idle.
+    private(set) var time: RecordedTime? {
+        didSet { if let time { clock?.set(time) } }
+    }
+    /// The same for the writer; each recording has its own.
+    @ObservationIgnored private var clock: RecordedClock?
+    var startedAt: Date? { time?.startedAt }
     private var sessionID: UUID?
 
-    /// Elapsed recording time excluding pauses.
-    func elapsed(at now: Date = .now) -> TimeInterval {
-        guard let startedAt else { return 0 }
-        let currentPause = state == .paused ? (pausedAt.map { max(0, now.timeIntervalSince($0)) } ?? 0) : 0
-        return max(0, now.timeIntervalSince(startedAt) - pausedTotal - currentPause)
-    }
+    /// Seconds recorded, pauses left out.
+    func elapsed(at now: Date = .now) -> TimeInterval { time?.offset(of: now) ?? 0 }
     private(set) var segmentsWritten = 0
     private(set) var lastEvent = "—"
     /// Recent input levels, 0…1, newest last, for the level bars.
@@ -64,6 +64,7 @@ final class Recorder {
     private init() {
         WKInterfaceDevice.current().isBatteryMonitoringEnabled = true
         observeSession()
+        restorePaused()
         updateFace()
     }
 
@@ -82,16 +83,21 @@ final class Recorder {
         state == .idle ? start() : stop()
     }
 
-    /// What the Action Button and the control do: start when idle, mark when recording.
+    /// What the Action Button and the control do: start when idle, mark when
+    /// recording, carry on when paused.
     func primaryAction(source: String) {
         note("primary_action", "source=\(source) state=\(state.rawValue) app=\(WKApplication.shared().applicationState.rawValue)")
-        if state == .idle { start() } else { mark(source: source) }
+        switch state {
+        case .idle: start()
+        case .paused: resume()
+        case .recording, .interrupted: mark(source: source)
+        }
     }
 
     /// Marks this moment as a highlight without pausing the recording.
     func mark(source: String = "screen") {
-        guard state != .idle, let sessionID, let startedAt else { return }
-        let offset = Date.now.timeIntervalSince(startedAt)
+        guard state != .idle, state != .paused, let sessionID, let startedAt else { return }
+        let offset = elapsed()
         marks += 1
         lastMarkAt = .now
         WKInterfaceDevice.current().play(.click)
@@ -105,7 +111,7 @@ final class Recorder {
     }
 
     private func beginSection() {
-        guard state != .idle, sessionID != nil else { return }
+        guard state != .idle, state != .paused, sessionID != nil else { return }
         sectionStartedAt = .now
         WKInterfaceDevice.current().play(.directionUp)
         note("section_begin")
@@ -119,59 +125,36 @@ final class Recorder {
     private func endSection(reason: String) {
         sectionLimitTask?.cancel()
         sectionLimitTask = nil
-        guard let begin = sectionStartedAt, let sessionID, let startedAt else { return }
+        guard let begin = sectionStartedAt, let sessionID, let time else { return }
         sectionStartedAt = nil
-        // Stopping has its own haptic.
-        if reason != "stop" { WKInterfaceDevice.current().play(.directionDown) }
-        let start = begin.timeIntervalSince(startedAt)
-        let end = Date.now.timeIntervalSince(startedAt)
+        // Stopping and pausing have their own.
+        if reason != "stop", reason != "pause" { WKInterfaceDevice.current().play(.directionDown) }
+        let start = time.offset(of: begin)
+        let end = time.offset()
         marks += 1
-        WatchTransfer.shared.sendSection(session: sessionID, startedAt: startedAt, start: start, end: end)
+        WatchTransfer.shared.sendSection(session: sessionID, startedAt: time.startedAt, start: start, end: end)
         note("section_end", "start=\(Int(start))s end=\(Int(end))s reason=\(reason)")
     }
 
     func start() {
         guard state == .idle else { return }
         do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.record, mode: .default)
-            // Off, as it is by default, the watch doesn't tap for anything
-            // while jotto records: a day's messages went by unnoticed.
-            try? session.setAllowHapticsAndSystemSoundsDuringRecording(true)
-            try session.setActive(true)
+            try activateSession()
         } catch {
             note("session_error", error.localizedDescription)
             return
         }
 
-        let directory = URL.documentsDirectory.appending(path: "Segments")
         let sessionID = UUID()
         let startedAt = Date.now
-        writer = SegmentWriter(
-            directory: directory,
-            sessionID: sessionID,
-            onSegmentClosed: { [weak self] segment in
-                // Captures the session values: the recorder may already have
-                // stopped by the time the last segment closes.
-                Task { @MainActor in
-                    self?.segmentsWritten += 1
-                    WatchTransfer.shared.sendSegment(segment, session: sessionID, sessionStartedAt: startedAt)
-                }
-            },
-            onError: { message in
-                SpikeLog.shared.log("writer_error", message)
-            }
-        )
-
+        prepare(sessionID, time: RecordedTime(startedAt: startedAt))
         guard startEngine() else {
             writer = nil
+            time = nil
+            self.sessionID = nil
             return
         }
         state = .recording
-        self.startedAt = startedAt
-        self.pausedAt = nil
-        self.pausedTotal = 0
-        self.sessionID = sessionID
         segmentsWritten = 0
         marks = 0
         lastMarkAt = nil
@@ -190,72 +173,143 @@ final class Recorder {
         startMetering()
     }
 
+    private func activateSession() throws {
+        let session = AVAudioSession.sharedInstance()
+        try session.setCategory(.record, mode: .default)
+        // Off, as it is by default, the watch doesn't tap for anything
+        // while jotto records: a day's messages went by unnoticed.
+        try? session.setAllowHapticsAndSystemSoundsDuringRecording(true)
+        try session.setActive(true)
+    }
+
+    /// The recording's id, its time, and a writer numbering parts from `parts`.
+    private func prepare(_ id: UUID, time: RecordedTime, parts: Int = 0) {
+        let clock = RecordedClock(time)
+        self.clock = clock
+        self.time = time
+        sessionID = id
+        writer = SegmentWriter(
+            directory: StrandedParts.directory,
+            sessionID: id,
+            from: parts,
+            onSegmentClosed: { [weak self] segment in
+                // Captures the recording's own values: the recorder may
+                // already have stopped by the time the last part closes.
+                let offset = clock.offset(of: segment.startedAt)
+                Task { @MainActor in
+                    self?.segmentsWritten += 1
+                    WatchTransfer.shared.sendSegment(segment, session: id, sessionStartedAt: time.startedAt, offset: offset)
+                }
+            },
+            onError: { message in
+                SpikeLog.shared.log("writer_error", message)
+            }
+        )
+    }
+
+    // MARK: - Pausing
+
+    /// A tap on the dot. Taken from jotto by a call, it asks for the
+    /// microphone back instead.
+    func togglePause() {
+        switch state {
+        case .idle: break
+        case .recording: pause()
+        case .paused: resume()
+        case .interrupted: resumeIfInterrupted()
+        }
+    }
+
     func pause() {
-        guard state == .recording || state == .interrupted, let sessionID, let startedAt else { return }
+        guard state == .recording || state == .interrupted, let sessionID else { return }
+        // What was being said belongs to it; nothing after the pause does.
+        endSection(reason: "pause")
         stopEngine()
-        writer?.finish()
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-        let now = Date.now
+        // Closes the part, so the pause never hides inside one file.
+        let parts = writer?.finish() ?? 0
+        time?.pause()
         state = .paused
-        pausedAt = now
         meterTask?.cancel()
         levels = Array(repeating: 0, count: Self.levelCount)
-        WatchTransfer.shared.sendPause(session: sessionID, startedAt: startedAt, paused: true, at: now)
-        WKInterfaceDevice.current().play(.stop)
+        levelsForPhone = []
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        if let time {
+            PausedRecording(session: sessionID, time: time, parts: parts, marks: marks).save()
+            WatchTransfer.shared.sendPause(session: sessionID, time: time)
+        }
+        StillPaused.schedule(session: sessionID.uuidString.lowercased())
+        WKInterfaceDevice.current().play(.directionDown)
         updateFace()
         note("pause")
+        // The system may put jotto away now the microphone is off.
+        WatchTransfer.shared.holdUntilSent()
     }
 
     func resume() {
-        guard state == .paused, let sessionID, let startedAt else { return }
+        guard state == .paused, let sessionID else { return }
         do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.record, mode: .default)
-            try session.setActive(true)
+            try activateSession()
         } catch {
             note("resume_error", error.localizedDescription)
+            WKInterfaceDevice.current().play(.failure)
             return
         }
-        guard startEngine() else { return }
-        let now = Date.now
-        if let began = pausedAt {
-            pausedTotal += max(0, now.timeIntervalSince(began))
+        guard startEngine() else {
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            WKInterfaceDevice.current().play(.failure)
+            return
         }
-        pausedAt = nil
+        time?.resume()
         state = .recording
+        PausedRecording.clear()
+        StillPaused.cancel()
         startMetering()
-        WatchTransfer.shared.sendPause(session: sessionID, startedAt: startedAt, paused: false, at: now)
+        if batteryTask == nil { startBatteryLogging() }
+        if let time { WatchTransfer.shared.sendPause(session: sessionID, time: time) }
         WKInterfaceDevice.current().play(.start)
         updateFace()
         note("resume")
     }
 
-    func togglePause() {
-        state == .paused ? resume() : pause()
+    /// The system closed jotto while a recording was paused: it is paused
+    /// still, and carries on from where it was.
+    private func restorePaused() {
+        guard let saved = PausedRecording.load() else { return }
+        prepare(saved.session, time: saved.time, parts: saved.parts)
+        marks = saved.marks
+        state = .paused
+        note("paused_restored", saved.session.uuidString)
     }
 
-    func pauseFromPhone(session: String, paused: Bool) {
-        guard state != .idle, sessionID?.uuidString.lowercased() == session.lowercased() else { return }
+    /// The dot on the phone's Live screen, or its lock screen. Says how it
+    /// stands afterwards, so the phone shows what the watch is doing and
+    /// not what it was asked to. Only for the recording still going.
+    func pauseFromPhone(session: String, paused: Bool) -> [String: Any] {
+        guard state != .idle, currentSession == session.lowercased() else { return ["ok": false] }
         note(paused ? "phone_pause" : "phone_resume")
-        paused ? pause() : resume()
+        if paused { pause() } else { resume() }
+        guard let time else { return ["ok": false] }
+        return time.message.merging(["ok": (state == .paused) == paused]) { $1 }
     }
 
     func stop() {
         guard state != .idle else { return }
+        PausedRecording.clear()
+        StillPaused.cancel()
         endSection(reason: "stop")
         stopEngine()
         let segmentCount = writer?.finish() ?? 0
         writer = nil
-        if let sessionID, let startedAt {
+        if let sessionID, var ended = time {
             let endedAt = Date.now
-            WatchTransfer.shared.sendFinish(
-                session: sessionID, startedAt: startedAt, endedAt: endedAt, segmentCount: segmentCount
-            )
-            let length = endedAt.timeIntervalSince(startedAt)
+            // Stopped while paused: that pause ends here too.
+            ended.resume(at: endedAt)
+            WatchTransfer.shared.sendFinish(session: sessionID, time: ended, endedAt: endedAt, segmentCount: segmentCount)
+            let length = ended.offset(of: endedAt)
             // A few seconds is a tap by mistake: the phone drops it, and it
             // isn't counted or shown as saved here.
             if length >= Self.shortest {
-                History.shared.add(startedAt: startedAt, length: length)
+                History.shared.add(startedAt: ended.startedAt, length: length, endedAt: endedAt)
                 justSaved = (length, WatchTransfer.shared.isPhoneReachable)
             }
         }
@@ -269,9 +323,7 @@ final class Recorder {
         batteryTask?.cancel()
         batteryTask = nil
         state = .idle
-        startedAt = nil
-        pausedAt = nil
-        pausedTotal = 0
+        time = nil
         updateFace()
         note("stop")
 
@@ -309,7 +361,7 @@ final class Recorder {
 
     /// Simulator screenshots: the recording as if it began `seconds` ago.
     func backdate(_ seconds: TimeInterval) {
-        startedAt = startedAt?.addingTimeInterval(-seconds)
+        time = startedAt.map { RecordedTime(startedAt: $0.addingTimeInterval(-seconds)) }
     }
     #endif
 
@@ -335,7 +387,8 @@ final class Recorder {
     /// The watch-face complication: recording or not, and today's line.
     func updateFace() {
         let today = History.shared.today
-        WatchFace.save(.init(recordingSince: state == .idle ? nil : startedAt,
+        WatchFace.save(.init(recordingSince: time.map { $0.startedAt.addingTimeInterval($0.pausedTotal) },
+                             pausedLength: state == .paused ? elapsed() : nil,
                              todayCount: today.count, todaySeconds: today.map(\.length).reduce(0, +)))
         WidgetCenter.shared.reloadTimelines(ofKind: WatchFace.kind)
     }
@@ -522,7 +575,7 @@ final class Recorder {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(60))
                 guard let self, !Task.isCancelled else { return }
-                let elapsed = Int(Date.now.timeIntervalSince(self.startedAt ?? .now))
+                let elapsed = Int(self.elapsed())
                 let appState = WKApplication.shared().applicationState.rawValue
                 self.log.log("tick", battery: self.battery, "elapsed=\(elapsed)s segments=\(self.segmentsWritten) state=\(self.state.rawValue) app=\(appState) \(WatchTransfer.shared.linkNote)")
                 WatchTransfer.shared.wakeIfWanted()
@@ -552,6 +605,10 @@ final class History {
     struct Item: Codable {
         let startedAt: Date
         let length: TimeInterval
+        /// Later than start and length say, when it was paused.
+        var endedAt: Date?
+
+        var end: Date { endedAt ?? startedAt.addingTimeInterval(length) }
     }
 
     private struct FromPhone: Codable {
@@ -569,9 +626,9 @@ final class History {
         phone = defaults.data(forKey: phoneKey).flatMap { try? JSONDecoder().decode(FromPhone.self, from: $0) }
     }
 
-    func add(startedAt: Date, length: TimeInterval) {
+    func add(startedAt: Date, length: TimeInterval, endedAt: Date) {
         let weekAgo = Date.now.addingTimeInterval(-7 * 86400)
-        items = items.filter { $0.startedAt > weekAgo } + [Item(startedAt: startedAt, length: length)]
+        items = items.filter { $0.startedAt > weekAgo } + [Item(startedAt: startedAt, length: length, endedAt: endedAt)]
         UserDefaults.standard.set(try? JSONEncoder().encode(items), forKey: key)
     }
 
@@ -599,7 +656,7 @@ final class History {
             let known = phone.items.map(\.startedAt.timeIntervalSince1970)
             let ours = items.filter { item in
                 !known.contains { abs($0 - item.startedAt.timeIntervalSince1970) < 2 }
-                    && item.startedAt.addingTimeInterval(item.length) > phone.at.addingTimeInterval(-60)
+                    && item.end > phone.at.addingTimeInterval(-60)
             }
             all = phone.items + ours
         }

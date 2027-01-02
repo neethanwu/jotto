@@ -109,6 +109,12 @@ struct RootView: View {
         // A "ready" notice was tapped.
         .onChange(of: Notifier.shared.opening, initial: true) { _, id in
             guard let id else { return }
+            // "Still paused": the recording is still going.
+            if let r = LocalStore.shared.recordings[id], !r.isEnded {
+                router.live = Router.Live(id: id)
+                Notifier.shared.opening = nil
+                return
+            }
             router.live = nil
             router.tab = .days
             router.days = [.transcript(id: id)]
@@ -329,6 +335,7 @@ struct RecordButton: View {
 
     var body: some View {
         let live = Library.shared.liveEntry
+        let paused = live.map { LocalStore.shared.recordings[$0.id]?.isPaused == true } ?? false
         Button {
             if let live {
                 router.live = Router.Live(id: live.id)
@@ -348,7 +355,9 @@ struct RecordButton: View {
             }
         } label: {
             ZStack {
-                if live != nil {
+                if paused {
+                    Circle().fill(Color.jText3).frame(width: 22, height: 22)
+                } else if live != nil {
                     BreathingDot(size: 22)
                 } else {
                     Circle().fill(Color.jLive).frame(width: 22, height: 22)
@@ -362,7 +371,7 @@ struct RecordButton: View {
         }
         .buttonStyle(PressStyle())
         .sensoryFeedback(.impact(weight: .medium), trigger: starting) { _, now in now }
-        .accessibilityLabel(live != nil ? String(localized: "Recording. Open it") : String(localized: "Record"))
+        .accessibilityLabel(paused ? String(localized: "Paused") : live != nil ? String(localized: "Recording. Open it") : String(localized: "Record"))
         .alert("Couldn't record", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(failure ?? "") }

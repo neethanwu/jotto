@@ -169,22 +169,22 @@
         }
       }
     },
-    "%@ · hold the dot to stop": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ · 按住圆点停止录音"
-          }
-        }
-      }
-    },
     "%@ · on this watch": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ · 已存到此手表"
+          }
+        }
+      }
+    },
+    "%@ · tap to pause, hold to stop": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · 轻点暂停，按住停止"
           }
         }
       }
@@ -1764,6 +1764,26 @@
         }
       }
     },
+    "Couldn't reach your watch. Pause it on your wrist": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法连接手表，请在手表上暂停"
+          }
+        }
+      }
+    },
+    "Couldn't reach your watch. Resume it on your wrist": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法连接手表，请在手表上继续"
+          }
+        }
+      }
+    },
     "Couldn't reach your watch. Stop it on your wrist": {
       "localizations": {
         "zh-Hans": {
@@ -2608,16 +2628,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "按住一秒停止录音"
-          }
-        }
-      }
-    },
-    "Hold the dot to stop": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按住圆点停止录音"
           }
         }
       }
@@ -3562,6 +3572,16 @@
         }
       }
     },
+    "Nothing recorded for 10 min. Tap to open jotto": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已有 10 分钟没有录音，轻点打开 jotto"
+          }
+        }
+      }
+    },
     "Nothing said here": {
       "localizations": {
         "zh-Hans": {
@@ -3992,6 +4012,16 @@
         }
       }
     },
+    "Pause it on your watch": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在手表上暂停"
+          }
+        }
+      }
+    },
     "Pause recording": {
       "localizations": {
         "zh-Hans": {
@@ -4012,16 +4042,6 @@
         }
       }
     },
-    "Paused · tap Resume to keep recording": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已暂停 · 点按“继续”继续录音"
-          }
-        }
-      }
-    },
     "Paused by another app": {
       "localizations": {
         "zh-Hans": {
@@ -4038,6 +4058,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "麦克风被占用，录音已暂停 · 空闲后会自动继续"
+          }
+        }
+      }
+    },
+    "Paused · %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已暂停 · %@"
+          }
+        }
+      }
+    },
+    "Paused · tap to resume, hold to stop": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已暂停 · 轻点继续，按住停止"
+          }
+        }
+      }
+    },
+    "Pausing on your watch": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在手表上暂停"
           }
         }
       }
@@ -4602,12 +4652,32 @@
         }
       }
     },
+    "Resume it on your watch": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在手表上继续"
+          }
+        }
+      }
+    },
     "Resume recording": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "继续录音"
+          }
+        }
+      }
+    },
+    "Resuming on your watch": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在手表上继续"
           }
         }
       }
@@ -4962,16 +5032,6 @@
         }
       }
     },
-    "Since %@ · hold the dot to stop": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "从 %@ 开始 · 按住圆点停止录音"
-          }
-        }
-      }
-    },
     "Some of this recording may still be on your watch. Open jotto there to send it.": {
       "localizations": {
         "zh-Hans": {
@@ -5138,6 +5198,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "开头"
+          }
+        }
+      }
+    },
+    "Still paused": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音仍在暂停"
           }
         }
       }
@@ -5362,6 +5432,16 @@
         }
       }
     },
+    "Tap to pause · hold to stop": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点暂停 · 按住停止"
+          }
+        }
+      }
+    },
     "Tap to record": {
       "localizations": {
         "zh-Hans": {
@@ -5388,6 +5468,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "轻点以重命名"
+          }
+        }
+      }
+    },
+    "Tap to resume · hold to stop": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点继续 · 按住停止"
           }
         }
       }
@@ -5568,6 +5658,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "获取最近一段已处理完成的录音的转写文本，并按发送模板排版。设置自动化时，建议使用“获取已完成的转写文本”，这样每条录音只会发送一次。"
+          }
+        }
+      }
+    },
+    "The recording is paused.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音已暂停。"
           }
         }
       }
